@@ -1,0 +1,33 @@
+name: Check Threads account
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  account:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Identify authorized profile (no publishing)
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          EXPECTED_ID: ${{ vars.THREADS_USER_ID || secrets.THREADS_USER_ID }}
+        run: |
+          node --input-type=module <<'NODE'
+          if (!process.env.THREADS_ACCESS_TOKEN) throw new Error('Missing Threads access token');
+          const response = await fetch('https://graph.threads.net/v1.0/me?fields=id,username', {
+            headers: { Authorization: `Bearer ${process.env.THREADS_ACCESS_TOKEN}` },
+            signal: AbortSignal.timeout(30000)
+          });
+          const data = await response.json();
+          if (!response.ok || !data.id || !data.username) throw new Error(`Threads account check failed: HTTP ${response.status}`);
+          const matched = process.env.EXPECTED_ID ? data.id === process.env.EXPECTED_ID : null;
+          const summary = `Authorized Threads profile: @${data.username}\nAccount ID: ${data.id}\nConfigured ID matches token: ${matched === null ? 'not configured' : matched}\nNo posts or replies were published.\n`;
+          console.log(summary);
+          const { appendFileSync } = await import('node:fs');
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          if (matched === false) throw new Error('Configured Threads ID does not match token');
+          NODE
