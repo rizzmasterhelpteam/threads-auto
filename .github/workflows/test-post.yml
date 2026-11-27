@@ -1,0 +1,63 @@
+name: Publish one test post
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: threads-bot
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bot-state
+          path: state
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Publish exact test text once
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const git = (...args) => execFileSync('git', ['-C', 'state', ...args], { stdio: 'pipe' });
+          git('config', 'user.name', 'threads-auto[bot]');
+          git('config', 'user.email', 'threads-auto[bot]@users.noreply.github.com');
+          const state = JSON.parse(readFileSync('state/state.json', 'utf8'));
+          const text = 'hi guys how was ur day';
+          if (state.pending) throw new Error('Resolve existing pending publish first');
+          if (state.posts.some(p => p.text === text)) throw new Error('This test post has already been published');
+          async function api(path, params = null) {
+            const response = await fetch(`https://graph.threads.net/v1.0/${path}`, {
+              method: params ? 'POST' : 'GET',
+              headers: { Authorization: `Bearer ${process.env.THREADS_ACCESS_TOKEN}` },
+              ...(params ? { body: new URLSearchParams(params) } : {}),
+              signal: AbortSignal.timeout(60000)
+            });
+            const data = await response.json();
+            if (!response.ok || data.error) throw new Error(`Threads HTTP ${response.status}; code ${Number.isInteger(data.error?.code) ? data.error.code : 'unknown'}`);
+            return data;
+          }
+          function save() {
+            writeFileSync('state/state.json', JSON.stringify(state, null, 2) + '\n');
+            git('add', 'state.json'); git('commit', '-m', 'Checkpoint one-time test post');
+            git('push', 'origin', 'HEAD:bot-state');
+          }
+          const user = await api('me?fields=id,username');
+          if (user.username !== 'tech__user__') throw new Error('Token does not belong to expected profile');
+          state.userId = user.id; state.username = user.username;
+          state.pending = { text, timestamp: new Date().toISOString(), note: 'One-time auto-publish test; check profile before clearing if outcome uncertain.' };
+          save();
+          const post = await api(`${user.id}/threads`, { media_type: 'TEXT', text, auto_publish_text: 'true' });
+          if (!post.id) throw new Error('No published ID returned; check profile manually');
+          state.posts.push({ id: post.id, text, timestamp: new Date().toISOString() });
+          delete state.pending;
+          save();
+          const published = await api(`${post.id}?fields=id,permalink,text`);
+          console.log(JSON.stringify({ username: user.username, ...published }));
+          NODE
