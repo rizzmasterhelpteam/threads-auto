@@ -1,1 +1,12 @@
-{"version":1,"posts":[],"replies":[]}
+{
+  "version": 1,
+  "posts": [],
+  "replies": [],
+  "userId": "29271658719119747",
+  "username": "tech__user__",
+  "pending": {
+    "text": "hi guys how was ur day",
+    "timestamp": "2026-11-27T17:25:16.963Z",
+    "note": "One-time auto-publish test; check profile before clearing if outcome uncertain."
+  }
+}
