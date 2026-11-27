@@ -1,0 +1,19 @@
+{
+  "configured": false,
+  "name": "YOUR BRAND NAME",
+  "description": "Describe your actual product or service and what it does.",
+  "audience": "Describe who you help.",
+  "voice": "Conversational, useful, concise. No hype or engagement bait.",
+  "language": "English",
+  "topics": ["Replace with a topic relevant to your business"],
+  "facts": ["Add verified product facts, features, prices or offers the bot may mention."],
+  "website": "",
+  "avoid": ["Invented testimonials", "Unverified claims", "Political commentary", "Guaranteed outcomes"],
+  "maxCharacters": 450,
+  "maxRepliesPerRun": 1,
+  "maxPostsPerDay": 96,
+  "maxRepliesPerDay": 96,
+  "minimumPostMinutes": 15,
+  "recentPostsToScan": 10,
+  "maxCommentAgeDays": 7
+}

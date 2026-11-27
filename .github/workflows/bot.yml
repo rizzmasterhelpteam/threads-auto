@@ -1,0 +1,60 @@
+name: Threads bot
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preview drafts or publish live
+        type: choice
+        default: preview
+        options:
+          - preview
+          - live
+
+permissions:
+  contents: write
+
+concurrency:
+  group: threads-bot
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    if: github.event_name == 'workflow_dispatch' || vars.BOT_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: bot-state
+          path: .state
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Configure state commits
+        run: |
+          git -C .state config user.name 'threads-auto[bot]'
+          git -C .state config user.email 'threads-auto[bot]@users.noreply.github.com'
+      - name: Generate and optionally publish
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_USER_ID: ${{ vars.THREADS_USER_ID }}
+          BOT_ENABLED: ${{ vars.BOT_ENABLED }}
+          RUN_MODE: ${{ inputs.mode || 'live' }}
+        run: |
+          if [ "$RUN_MODE" = "live" ]; then
+            node src/bot.mjs --live
+          else
+            node src/bot.mjs
+          fi
+      - name: Save preview
+        if: inputs.mode == 'preview'
+        uses: actions/upload-artifact@v4
+        with:
+          name: threads-preview
+          path: preview.json
+          retention-days: 3

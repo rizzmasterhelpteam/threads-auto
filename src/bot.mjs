@@ -1,0 +1,160 @@
+import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { MODEL, PROVIDER, validateBrand, validateDraft, eligibleReplies, buildRequest } from './core.mjs';
+
+const live = process.argv.includes('--live');
+const offline = process.argv.includes('--offline');
+const statePath = resolve(process.env.STATE_PATH || '.state/state.json');
+const brand = JSON.parse(await readFile(new URL('../config/brand.json', import.meta.url), 'utf8'));
+validateBrand(brand);
+if (live && (process.env.BOT_ENABLED !== 'true' || offline)) throw new Error('Live mode requires BOT_ENABLED=true and no --offline flag.');
+for (const key of offline ? ['OPENROUTER_API_KEY'] : ['OPENROUTER_API_KEY', 'THREADS_ACCESS_TOKEN']) {
+  if (!process.env[key]) throw new Error(`Missing ${key}.`);
+}
+let state;
+try { state = JSON.parse(await readFile(statePath, 'utf8')); }
+catch (error) {
+  if (error.code !== 'ENOENT' || live) throw error;
+  state = { version: 1, posts: [], replies: [] };
+}
+if (state.version !== 1 || !Array.isArray(state.posts) || !Array.isArray(state.replies)) throw new Error('Invalid state file.');
+if (state.pending) throw new Error('An earlier publish has an uncertain outcome. Resolve pending state using README before continuing.');
+
+function git(...args) {
+  return execFileSync('git', ['-C', dirname(statePath), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+async function checkpoint() {
+  await mkdir(dirname(statePath), { recursive: true });
+  await writeFile(`${statePath}.tmp`, `${JSON.stringify(state, null, 2)}\n`);
+  await rename(`${statePath}.tmp`, statePath);
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    git('add', 'state.json');
+    if (git('diff', '--cached', '--name-only').trim()) {
+      git('commit', '-m', 'Update bot publishing state');
+      git('push', 'origin', 'HEAD:bot-state');
+    }
+  }
+}
+
+async function request(url, options, service) {
+  let response;
+  try { response = await fetch(url, { ...options, signal: AbortSignal.timeout(60000) }); }
+  catch { throw new Error(`${service} network error or timeout; writes are never retried automatically.`); }
+  let data;
+  try { data = await response.json(); } catch { throw new Error(`${service} returned invalid JSON (HTTP ${response.status}).`); }
+  if (!response.ok || data.error) {
+    // Never print upstream payloads: they may echo access tokens or comment contents.
+    const code = data.error?.code;
+    throw new Error(`${service} HTTP ${response.status}${Number.isInteger(code) ? `; API code ${code}` : ''}. Check credentials, permissions, quota and provider availability.`);
+  }
+  return data;
+}
+async function threads(path, params = {}, method = 'GET') {
+  const url = new URL(`https://graph.threads.net/v1.0/${path}`);
+  const body = new URLSearchParams(params);
+  const headers = { Authorization: `Bearer ${process.env.THREADS_ACCESS_TOKEN}` };
+  if (method === 'GET') url.search = body.toString();
+  else headers['Content-Type'] = 'application/x-www-form-urlencoded';
+  return request(url, { method, headers, ...(method === 'POST' ? { body } : {}) }, 'Threads');
+}
+async function pages(path, params, maxPages = 3) {
+  const items = [];
+  let after;
+  for (let page = 0; page < maxPages; page++) {
+    const data = await threads(path, { ...params, ...(after ? { after } : {}) });
+    items.push(...(data.data || []));
+    after = data.paging?.cursors?.after;
+    if (!data.paging?.next || !after) break;
+  }
+  return items;
+}
+async function draft(kind, context, recent) {
+  const data = await request('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json', 'X-Title': 'Threads Auto' },
+    body: JSON.stringify(buildRequest(kind, brand, context, recent)),
+  }, 'OpenRouter');
+  const content = data.choices?.[0]?.message?.content;
+  if (typeof content !== 'string') throw new Error('OpenRouter returned no draft.');
+  let parsed;
+  try { parsed = JSON.parse(content); } catch { throw new Error('Model returned invalid JSON; nothing published.'); }
+  if (data.usage) console.log(`AI tokens: input=${data.usage.prompt_tokens ?? '?'} output=${data.usage.completion_tokens ?? '?'}`);
+  return validateDraft(parsed, kind, brand, recent);
+}
+
+let user;
+let recentThreads = [];
+if (!offline) {
+  user = await threads('me', { fields: 'id,username' });
+  if (!user.id || !user.username) throw new Error('Threads did not return an account ID and username.');
+  if (process.env.THREADS_USER_ID && process.env.THREADS_USER_ID !== user.id) throw new Error('Threads token belongs to a different user.');
+  if (state.userId && state.userId !== user.id) throw new Error('State belongs to a different Threads account.');
+  state.userId = user.id;
+  state.username = user.username;
+  recentThreads = await pages(`${user.id}/threads`, { fields: 'id,text,timestamp,is_reply', limit: String(brand.recentPostsToScan) }, 1);
+}
+const now = Date.now();
+const recentPosts = state.posts.filter(x => now - Date.parse(x.timestamp) < 86400000);
+const recentReplies = state.replies.filter(x => now - Date.parse(x.timestamp) < 86400000);
+const preview = [];
+
+async function publish(text, targetId) {
+  const container = await threads(`${user.id}/threads`, {
+    media_type: 'TEXT', text, ...(targetId ? { reply_to_id: targetId } : {}),
+  }, 'POST');
+  if (!container.id) throw new Error('Threads did not return a container ID.');
+  // Persist remotely BEFORE publishing. If a publish times out, later runs stop
+  // instead of sending a duplicate. Container creation alone does not publish.
+  state.pending = { containerId: container.id, targetId: targetId || null, text, timestamp: new Date().toISOString() };
+  await checkpoint();
+  let ready = false;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const status = await threads(container.id, { fields: 'status,error_message' });
+    if (status.status === 'FINISHED') { ready = true; break; }
+    if (['ERROR', 'EXPIRED'].includes(status.status)) throw new Error('Threads container failed. Resolve pending state.');
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  }
+  if (!ready) throw new Error('Container not ready. Resolve pending state.');
+  const result = await threads(`${user.id}/threads_publish`, { creation_id: container.id }, 'POST');
+  if (!result.id) throw new Error('Publish outcome uncertain. Resolve pending state.');
+  const entry = { id: result.id, text, timestamp: new Date().toISOString(), ...(targetId ? { targetId } : {}) };
+  (targetId ? state.replies : state.posts).push(entry);
+  delete state.pending;
+  // Keep recent data and a bounded deduplication history (about a month).
+  state.posts = state.posts.slice(-3000);
+  state.replies = state.replies.slice(-6000);
+  await checkpoint();
+  console.log(`Published ${targetId ? 'reply' : 'post'}: ${result.id}`);
+}
+
+console.log(`Mode=${live ? 'LIVE' : 'PREVIEW'} model=${MODEL} provider=${PROVIDER}`);
+const newestPostTime = Math.max(0, ...state.posts.map(x => Date.parse(x.timestamp)),
+  ...recentThreads.filter(x => !x.is_reply).map(x => Date.parse(x.timestamp)));
+if (recentPosts.length < brand.maxPostsPerDay && now - newestPostTime >= brand.minimumPostMinutes * 60000) {
+  const text = await draft('post', { utcDate: new Date().toISOString() }, [...state.posts.slice(-30), ...recentThreads]);
+  if (text) {
+    if (live) await publish(text);
+    else preview.push({ kind: 'post', text });
+  }
+} else console.log('Post skipped: spacing or daily cap.');
+
+let replyCount = 0;
+let replyAttempts = 0;
+for (const root of recentThreads.filter(x => !x.is_reply).slice(0, brand.recentPostsToScan)) {
+  if (replyAttempts >= 5 || replyCount >= brand.maxRepliesPerRun || recentReplies.length + replyCount >= brand.maxRepliesPerDay) break;
+  const conversation = await pages(`${root.id}/conversation`, { fields: 'id,text,username,timestamp', limit: '50' });
+  for (const comment of eligibleReplies(conversation, state, user.id, now, brand.maxCommentAgeDays)) {
+    if (replyAttempts >= 5 || replyCount >= brand.maxRepliesPerRun || recentReplies.length + replyCount >= brand.maxRepliesPerDay) break;
+    replyAttempts++;
+    const text = await draft('reply', { rootPost: root.text, comment: comment.text, conversation: conversation.slice(-20).map(x => ({ username: x.username, text: x.text })) }, state.replies.slice(-20));
+    if (!text) continue;
+    if (live) await publish(text, comment.id);
+    else preview.push({ kind: 'reply', targetId: comment.id, text });
+    replyCount++;
+  }
+}
+if (!live) {
+  await writeFile('preview.json', `${JSON.stringify(preview, null, 2)}\n`);
+  console.log(`Saved ${preview.length} draft(s) to preview.json. Nothing published.`);
+}
