@@ -139,8 +139,9 @@ if (exactTest) {
   console.log(JSON.stringify({ username: user.username, userId: user.id, ...published }));
   process.exit(0);
 }
-const newestPostTime = Math.max(0, ...state.posts.map(x => Date.parse(x.timestamp)),
-  ...recentThreads.filter(x => !x.is_reply).map(x => Date.parse(x.timestamp)));
+const isRegularPost = x => !x.is_reply && x.text !== 'hi how is your day today';
+const newestPostTime = Math.max(0, ...state.posts.filter(isRegularPost).map(x => Date.parse(x.timestamp)),
+  ...recentThreads.filter(isRegularPost).map(x => Date.parse(x.timestamp)));
 const delayMinutes = state.nextPostDelayMinutes || brand.minimumPostMinutes;
 if (recentPosts.length < brand.maxPostsPerDay && now - newestPostTime >= delayMinutes * 60000) {
   const text = await draft('post', { utcDate: new Date().toISOString() }, [...state.posts.slice(-30), ...recentThreads]);
