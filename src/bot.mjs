@@ -93,6 +93,7 @@ async function draft(kind, context, recent) {
   if (typeof content !== 'string') throw new Error('OpenRouter returned no draft.');
   let parsed;
   try { parsed = JSON.parse(content.trim().replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,'')); } catch { throw new Error('Model returned invalid JSON; nothing published.'); }
+  console.log('Draft response:', JSON.stringify(parsed));
   if (data.usage) console.log(`AI tokens: input=${data.usage.prompt_tokens ?? '?'} output=${data.usage.completion_tokens ?? '?'}`);
   const text = validateDraft(parsed, kind, brand, recent);
   if (text && recent.some(p => similar(p.text, text))) throw new Error('Similar draft rejected');
@@ -167,7 +168,7 @@ if (exactTest) {
 const isRegularPost = x => !x.is_reply && x.text !== 'hi how is your day today';
 const newestPostTime = Math.max(0, ...state.posts.filter(isRegularPost).map(x => Date.parse(x.timestamp)),
   ...recentThreads.filter(isRegularPost).map(x => Date.parse(x.timestamp)));
-const delayMinutes = state.nextPostDelayMinutes || brand.minimumPostMinutes;
+const delayMinutes = brand.usSchedule ? 60 : state.nextPostDelayMinutes || brand.minimumPostMinutes;
 const today = dayPlan(new Date(now));
 if (!state.plan || state.plan.date !== today.date) state.plan = today;
 if (brand.adaptive && !offline && now - (state.lastInsights || 0) > 7 * 86400000) {
