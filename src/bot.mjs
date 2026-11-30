@@ -93,7 +93,6 @@ async function draft(kind, context, recent) {
   if (typeof content !== 'string') throw new Error('OpenRouter returned no draft.');
   let parsed;
   try { parsed = JSON.parse(content.trim().replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,'')); } catch { throw new Error('Model returned invalid JSON; nothing published.'); }
-  console.log('Draft response:', JSON.stringify(parsed));
   if (data.usage) console.log(`AI tokens: input=${data.usage.prompt_tokens ?? '?'} output=${data.usage.completion_tokens ?? '?'}`);
   const text = validateDraft(parsed, kind, brand, recent);
   if (text && recent.some(p => similar(p.text, text))) throw new Error('Similar draft rejected');
