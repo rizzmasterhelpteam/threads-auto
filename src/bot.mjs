@@ -172,6 +172,7 @@ const today = dayPlan(new Date(now));
 if (!state.plan || state.plan.date !== today.date) state.plan = today;
 if (brand.adaptive && !offline && now - (state.lastInsights || 0) > 7 * 86400000) {
   try {
+    await threads(`${user.id}/threads_insights`, {metric:'views,likes,replies,clicks'});
     const samples=[];
     for (const p of state.posts.filter(p=>now-Date.parse(p.timestamp)>=86400000 && now-Date.parse(p.timestamp)<=8*86400000).slice(-40)) {
       const data=await threads(`${p.id}/insights`, {metric:'views,likes,replies,reposts,quotes'});
@@ -228,7 +229,7 @@ if (!live) {
 if (brand.publicComments && !offline) {
   try {
     const results=await pages('keyword_search', {q:brand.topics[Math.floor(Math.random()*brand.topics.length)], search_type:'RECENT', fields:'id,text,username,timestamp,is_reply', limit:'10'},1);
-    console.log('Public search available');
+    console.log(`Public search returned ${results.filter(p=>p.username!==user.username).length} posts from other accounts (zero may mean missing public-search approval or no matches)`);
     let count=recentReplies.filter(p=>p.publicComment).length;
     for(const p of eligibleReplies(results,state,user.id,now,1).filter(p=>!p.is_reply).slice(0,2)) {
       if(count>=10 || recentReplies.length+replyCount>=brand.maxRepliesPerDay) break;

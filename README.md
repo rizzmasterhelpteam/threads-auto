@@ -1,5 +1,9 @@
 # Threads Auto
 
+Account 2 uses a persisted 6–8 slot daily plan in America/New_York, 08:00–22:00, with two promotion slots and rotating books. GitHub delays may reduce daily totals or extend gaps. Covers are optional `coverUrl` values on approved books; absent covers use text only. Never add interior ebook pages.
+
+Account 2 reserves $0.01 before each live AI request and reconciles reported OpenRouter costs afterward. Failed/unknown-cost calls retain the reservation. It pauses generation at a $2 UTC-calendar-month budget; preview calls are outside this ledger. Set an OpenRouter key spending limit as an independent account-wide safeguard. Weekly insights prefer styles with better engagement per view, retaining 25% exploration; insights/search failures do not prevent normal posting. Public search requires Meta approval to discover other users; a successful empty result is not evidence of approval. Current automatic replies are bounded to recent conversations, so not every historical comment is guaranteed coverage.
+
 A small Node.js bot running on GitHub Actions. Uses `z-ai/glm-5.3-flash` through **only `wafer/us`**, with provider fallbacks disabled. No Hermes, Vercel, database subscription, or npm dependencies needed. Your computer can be offline.
 
 ## Finish setup
