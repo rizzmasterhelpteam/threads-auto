@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { MODEL, PROVIDER, validateBrand, validateDraft, eligibleReplies, buildRequest } from './core.mjs';
 import { dayPlan, localMinute, similar } from './strategy.mjs';
+import { needsTrendBatch, safeTrendTitles } from './trends.mjs';
 
 const live = process.argv.includes('--live');
 const offline = process.argv.includes('--offline');
@@ -168,6 +169,35 @@ const isRegularPost = x => !x.is_reply && x.text !== 'hi how is your day today';
 const newestPostTime = Math.max(0, ...state.posts.filter(isRegularPost).map(x => Date.parse(x.timestamp)),
   ...recentThreads.filter(isRegularPost).map(x => Date.parse(x.timestamp)));
 const delayMinutes = brand.usSchedule ? 60 : state.nextPostDelayMinutes || brand.minimumPostMinutes;
+async function trendContext() {
+  if (!brand.trendBatches || offline) return [];
+  const count=state.posts.filter(p=>p.text!=='hi how is your day today').length;
+  if(needsTrendBatch(state.trendBatch,count,now)) {
+    // Keep counters only; never save the upstream trend feed to public Git state.
+    state.trendBatch={startCount:count,createdAt:now};
+    if(live) await checkpoint();
+    console.log('Starting a new three-post topic batch');
+  }
+  if(!process.env.THREADS_APP_ACCESS_TOKEN) {
+    console.log('Trends unavailable: add THREADS_APP_ACCESS_TOKEN. Using evergreen topics.');
+    return [];
+  }
+  try {
+    // Trends change hourly. Fetch fresh titles before drafting instead of
+    // retaining a stale feed across posts in the batch.
+    const url=new URL('https://graph.threads.com/v1.0/trending_topics');
+    url.searchParams.set('country_code','US');
+    const data=await request(url,{headers:{Authorization:`Bearer ${process.env.THREADS_APP_ACCESS_TOKEN}`}},'Threads trends');
+    const titles=safeTrendTitles(data.trends);
+    if (!state.trendBatch.ideas && titles.length) {
+      const ideas=await draft('analysis',{freshTrendTitles:titles,evergreenTopics:brand.topics},[]);
+      if(ideas) state.trendBatch.ideas=ideas.split('\n').map(t=>t.trim()).filter(Boolean).slice(0,3);
+      if(live) await checkpoint();
+    }
+    console.log(`Fresh relevant trends available: ${titles.length}`);
+    return titles;
+  } catch { console.log('Trend access unavailable; using evergreen topics.'); return []; }
+}
 const today = dayPlan(new Date(now));
 if (!state.plan || state.plan.date !== today.date) state.plan = today;
 if (brand.adaptive && !offline && now - (state.lastInsights || 0) > 7 * 86400000) {
@@ -195,7 +225,10 @@ if (brand.adaptive && Math.random()>=.25 && state.performance?.length>=8) {
 isPromotion=brand.usSchedule && state.plan.promotions.includes(dueSlot);
 selectedBook=isPromotion ? brand.books[(state.bookRotation||0)%brand.books.length] : null;
 if (recentPosts.length < brand.maxPostsPerDay && now - newestPostTime >= delayMinutes * 60000 && (!brand.usSchedule || (dueSlot>=0 && localMinute(new Date(now))<1320))) {
-  const text = await draft('post', { utcDate: new Date().toISOString(), style:selectedStyle, promotion:isPromotion, selectedBook, performance:state.performance||[], instruction: isPromotion ? 'Softly promote only selectedBook with its approved URL; no price or invented story content.' : 'Original natural post. No book promotion or links.' }, [...state.posts.slice(-60), ...recentThreads]);
+  const trendTitles=await trendContext();
+  const batchIdea=trendTitles.length ? state.trendBatch?.ideas?.[(state.posts.filter(p=>p.text!=='hi how is your day today').length-(state.trendBatch?.startCount||0))%3] : null;
+  if(batchIdea) selectedStyle=`${selectedStyle}. Optional batch idea: ${batchIdea}. Use it only if still relevant to the freshly checked titles`;
+  const text = await draft('post', { utcDate: new Date().toISOString(), style:selectedStyle, promotion:isPromotion, selectedBook, trendTitles, performance:state.performance||[], instruction: isPromotion ? 'Softly promote only selectedBook with its approved URL; no price or invented story content.' : 'Original natural post. No book promotion or links. Optional fresh trend titles are inspiration only. Use general humor, never assert unverified news or facts. Evergreen topics are equally welcome.' }, [...state.posts.slice(-60), ...recentThreads]);
   if (text) {
     if (live) {
       state.nextPostDelayMinutes = brand.minimumPostMinutes + Math.floor(Math.random() * ((brand.maximumPostMinutes || brand.minimumPostMinutes) - brand.minimumPostMinutes + 1));
