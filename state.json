@@ -30,8 +30,17 @@
       2,
       7
     ],
-    "completed": []
+    "completed": [
+      0
+    ]
   },
   "performance": [],
-  "lastInsights": 1796050795146
+  "lastInsights": 1796050795146,
+  "nextPostDelayMinutes": 76,
+  "pending": {
+    "containerId": "17873086803663409",
+    "targetId": null,
+    "text": "Reader observation: kids don't reread books because they forgot the ending. They reread because they already know what's coming and want to feel like detectives. 'He's going to sneeze!' — announced with total confidence, every single time, like it's breaking news. Best suspense audience I've ever had.",
+    "timestamp": "2026-11-30T15:00:02.160Z"
+  }
 }
