@@ -141,10 +141,14 @@ if (exactTest) {
 }
 const newestPostTime = Math.max(0, ...state.posts.map(x => Date.parse(x.timestamp)),
   ...recentThreads.filter(x => !x.is_reply).map(x => Date.parse(x.timestamp)));
-if (recentPosts.length < brand.maxPostsPerDay && now - newestPostTime >= brand.minimumPostMinutes * 60000) {
+const delayMinutes = state.nextPostDelayMinutes || brand.minimumPostMinutes;
+if (recentPosts.length < brand.maxPostsPerDay && now - newestPostTime >= delayMinutes * 60000) {
   const text = await draft('post', { utcDate: new Date().toISOString() }, [...state.posts.slice(-30), ...recentThreads]);
   if (text) {
-    if (live) await publish(text);
+    if (live) {
+      state.nextPostDelayMinutes = brand.minimumPostMinutes + Math.floor(Math.random() * ((brand.maximumPostMinutes || brand.minimumPostMinutes) - brand.minimumPostMinutes + 1));
+      await publish(text);
+    }
     else preview.push({ kind: 'post', text });
   }
 } else console.log('Post skipped: spacing or daily cap.');
