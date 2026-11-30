@@ -1,0 +1,102 @@
+name: Threads accounts
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      account:
+        description: Account number or all
+        default: all
+        required: true
+        type: string
+      mode:
+        description: Run mode
+        type: choice
+        default: preview
+        options: [preview, live, test]
+permissions:
+  contents: write
+jobs:
+  accounts:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.accounts.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: accounts
+        env:
+          SELECTED: ${{ inputs.account || 'all' }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          const accounts = JSON.parse(readFileSync('config/accounts.json', 'utf8'));
+          const seen = new Set(), states = new Set();
+          for (const a of accounts) {
+            if (!/^[1-9][0-9]*$/.test(a.account) || seen.has(a.account) || states.has(a.state) || !/^bot-state(?:-[0-9]+)?$/.test(a.state)) throw new Error('Invalid or duplicate account/state');
+            seen.add(a.account); states.add(a.state);
+          }
+          if (process.env.SELECTED === 'all' && '${{ inputs.mode }}' === 'test') throw new Error('Select one account for a test');
+          const selected = accounts.filter(a => process.env.SELECTED === 'all' || a.account === process.env.SELECTED);
+          if (!selected.length) throw new Error('Unknown account');
+          appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify({include:selected})}\n`);
+          NODE
+  bot:
+    needs: accounts
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.accounts.outputs.matrix) }}
+    concurrency:
+      group: ${{ matrix.account == '1' && 'threads-bot' || format('threads-bot-{0}', matrix.account) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - id: gate
+        env:
+          ENABLED: ${{ vars[matrix.enabled] }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ] || [ "$ENABLED" = true ]; then echo 'run=true' >> "$GITHUB_OUTPUT"; fi
+      - name: Prepare isolated account state
+        if: steps.gate.outputs.run == 'true'
+        env:
+          STATE_BRANCH: ${{ matrix.state }}
+        run: |
+          git init .state
+          git -C .state config user.name 'threads-auto[bot]'
+          git -C .state config user.email 'threads-auto[bot]@users.noreply.github.com'
+          git -C .state remote add origin "$(git remote get-url origin)"
+          git -C .state config http.https://github.com/.extraheader "$(git config --get http.https://github.com/.extraheader)"
+          if git ls-remote --exit-code --heads origin "$STATE_BRANCH"; then
+            git -C .state fetch origin "$STATE_BRANCH"
+            git -C .state checkout -B "$STATE_BRANCH" FETCH_HEAD
+          else
+            git -C .state checkout --orphan "$STATE_BRANCH"
+            node --input-type=module -e "import {writeFileSync} from 'node:fs'; writeFileSync('.state/state.json', JSON.stringify({version:1,posts:[],replies:[]})+'\n')"
+            git -C .state add state.json
+            git -C .state commit -m 'Initialize account state'
+            git -C .state push origin "HEAD:$STATE_BRANCH"
+          fi
+      - name: Run selected account
+        if: steps.gate.outputs.run == 'true'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          THREADS_ACCESS_TOKEN: ${{ secrets[matrix.token] }}
+          THREADS_USER_ID: ${{ vars[matrix.userId] || secrets[matrix.userId] }}
+          BOT_ENABLED: ${{ inputs.mode == 'test' && 'true' || vars[matrix.enabled] }}
+          STATE_BRANCH: ${{ matrix.state }}
+          BRAND_CONFIG: ${{ matrix.brand }}
+          RUN_MODE: ${{ inputs.mode || 'live' }}
+          EXACT_TEST_TEXT: ${{ inputs.mode == 'test' && 'hi how is your day today' || '' }}
+        run: |
+          if [ "$RUN_MODE" = preview ]; then node src/bot.mjs; else node src/bot.mjs --live; fi
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outputs.run == 'true' && inputs.mode == 'preview'
+        with:
+          name: threads-preview-${{ matrix.account }}
+          path: preview.json
+          retention-days: 3

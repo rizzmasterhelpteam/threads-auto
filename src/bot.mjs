@@ -5,11 +5,12 @@ import { MODEL, PROVIDER, validateBrand, validateDraft, eligibleReplies, buildRe
 
 const live = process.argv.includes('--live');
 const offline = process.argv.includes('--offline');
+const exactTest = process.env.EXACT_TEST_TEXT;
 const statePath = resolve(process.env.STATE_PATH || '.state/state.json');
-const brand = JSON.parse(await readFile(new URL('../config/brand.json', import.meta.url), 'utf8'));
-validateBrand(brand);
+const brand = JSON.parse(await readFile(resolve(process.env.BRAND_CONFIG || 'config/brand.json'), 'utf8'));
+if (!exactTest) validateBrand(brand);
 if (live && (process.env.BOT_ENABLED !== 'true' || offline)) throw new Error('Live mode requires BOT_ENABLED=true and no --offline flag.');
-for (const key of offline ? ['OPENROUTER_API_KEY'] : ['OPENROUTER_API_KEY', 'THREADS_ACCESS_TOKEN']) {
+for (const key of exactTest ? ['THREADS_ACCESS_TOKEN', 'THREADS_USER_ID'] : offline ? ['OPENROUTER_API_KEY'] : ['OPENROUTER_API_KEY', 'THREADS_ACCESS_TOKEN']) {
   if (!process.env[key]) throw new Error(`Missing ${key}.`);
 }
 let state;
@@ -32,7 +33,7 @@ async function checkpoint() {
     git('add', 'state.json');
     if (git('diff', '--cached', '--name-only').trim()) {
       git('commit', '-m', 'Update bot publishing state');
-      git('push', 'origin', 'HEAD:bot-state');
+      git('push', 'origin', `HEAD:${process.env.STATE_BRANCH || 'bot-state'}`);
     }
   }
 }
@@ -129,6 +130,15 @@ async function publish(text, targetId) {
 }
 
 console.log(`Mode=${live ? 'LIVE' : 'PREVIEW'} model=${MODEL} provider=${PROVIDER}`);
+if (exactTest) {
+  if (!live || offline || !exactTest.trim() || [...exactTest].length > 500) throw new Error('Invalid exact test request');
+  if (state.posts.some(p => p.text === exactTest)) throw new Error('This exact test was already published');
+  await publish(exactTest);
+  const post = state.posts.at(-1);
+  const published = await threads(post.id, { fields: 'id,permalink,text' });
+  console.log(JSON.stringify({ username: user.username, userId: user.id, ...published }));
+  process.exit(0);
+}
 const newestPostTime = Math.max(0, ...state.posts.map(x => Date.parse(x.timestamp)),
   ...recentThreads.filter(x => !x.is_reply).map(x => Date.parse(x.timestamp)));
 if (recentPosts.length < brand.maxPostsPerDay && now - newestPostTime >= brand.minimumPostMinutes * 60000) {

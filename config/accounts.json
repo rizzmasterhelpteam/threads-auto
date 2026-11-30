@@ -1,0 +1,4 @@
+[
+  { "account": "1", "brand": "config/brand.json", "state": "bot-state", "token": "THREADS_ACCESS_TOKEN", "userId": "THREADS_USER_ID", "enabled": "BOT_ENABLED" },
+  { "account": "2", "brand": "config/brand-2.json", "state": "bot-state-2", "token": "THREADS_ACCESS_TOKEN_2", "userId": "THREADS_USER_ID_2", "enabled": "BOT_ENABLED_2" }
+]

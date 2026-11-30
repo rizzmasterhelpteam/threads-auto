@@ -4,6 +4,14 @@ A small Node.js bot running on GitHub Actions. Uses `z-ai/glm-5.3-flash` through
 
 ## Finish setup
 
+Multiple accounts: use the **Threads accounts** workflow. `config/accounts.json` registers account numbers with separate brand files, credential names, enable variables and state branches. Account 1 keeps its original settings/history. Account 2 uses `THREADS_ACCESS_TOKEN_2`, `THREADS_USER_ID_2`, `BOT_ENABLED_2`, `config/brand-2.json` and `bot-state-2`.
+
+For account 3 and beyond, add a row with suffix `_3`, its own brand JSON and unique `bot-state-3` branch name; repeat for further accounts. State branches initialize automatically. Never share a state branch between accounts. Each account runs independently; a failure does not cancel the others.
+
+Each brand JSON provides different voice, audience, language, topics, facts and limits. Complete it and set `configured=true` before enabling that account's Actions variable. Account 2 defaults to paused when `BOT_ENABLED_2` is absent. The same OpenRouter key is reused.
+
+Manual runs take an account number or `all`, and mode `preview`, `live` or `test`. Test requires a single account with a matching numeric ID and publishes exactly `hi how is your day today`, without AI or finished brand instructions; saved history prevents repeating it. Scheduled and manual AI live runs require that account's enable flag. The older Threads bot workflow is manual-only to prevent duplicate schedules.
+
 1. Edit [`config/brand.json`](config/brand.json) in GitHub: enter your real brand, audience, topics, verified facts and optional website. Set `configured` to `true`. The bot refuses to generate with the example configuration. Only use claims you can support. You can reduce the daily caps or increase `minimumPostMinutes`.
 2. In [OpenRouter](https://openrouter.ai/settings/keys), create a dedicated API key with a small credit limit, for example $1 initially. Ensure your provider/privacy settings allow Wafer. This is a paid model; routing is locked to Wafer US and fails if it cannot serve the request. No automatic switch to a different provider.
 3. In [Meta for Developers](https://developers.facebook.com/apps/), create an app with the **Threads use case**, authorize your Threads account, and obtain a **long-lived Threads user access token**. Request `threads_basic`, `threads_content_publish`, `threads_read_replies`, and `threads_manage_replies`. For your own account in development mode, configure/accept the appropriate tester invitation in Meta/Threads. Other users may require app review. Use the [official Meta setup collection](https://www.postman.com/meta/threads/documentation/dht3nzz/threads-api) and [Threads documentation](https://developers.facebook.com/docs/threads). An OpenRouter key cannot authorize Threads.

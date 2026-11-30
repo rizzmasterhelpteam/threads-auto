@@ -1,0 +1,19 @@
+{
+  "configured": false,
+  "name": "ACCOUNT 2",
+  "description": "Fill in this account's purpose before enabling automatic posts.",
+  "audience": "Set the intended audience.",
+  "voice": "Conversational, useful, concise.",
+  "language": "English",
+  "topics": ["Set account-specific topics"],
+  "facts": [],
+  "website": "",
+  "avoid": ["Invented claims"],
+  "maxCharacters": 450,
+  "maxRepliesPerRun": 1,
+  "maxPostsPerDay": 96,
+  "maxRepliesPerDay": 96,
+  "minimumPostMinutes": 15,
+  "recentPostsToScan": 10,
+  "maxCommentAgeDays": 7
+}
