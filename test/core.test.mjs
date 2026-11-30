@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validateBrand, validateDraft, eligibleReplies, buildRequest } from '../src/core.mjs';
 const brand = { ...JSON.parse(readFileSync(new URL('../config/brand.json', import.meta.url))), configured: true };
+test('dash separators are rejected in posts and replies', () => {
+  for (const text of ['Books -- always fun', 'Books — always fun', 'Books – always fun']) {
+    for (const kind of ['post', 'reply']) assert.throws(() => validateDraft({action:'publish',text},kind,brand));
+  }
+  assert.equal(validateDraft({action:'publish',text:'A read-aloud favorite.'},'post',brand), 'A read-aloud favorite.');
+});
 test('unconfigured brands cannot publish', () => {
   assert.throws(() => validateBrand({ ...brand, configured: false }));
   validateBrand(brand);
