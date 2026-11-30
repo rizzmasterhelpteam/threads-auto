@@ -17,4 +17,15 @@
   "maximumPostMinutes": 120,
   "recentPostsToScan": 10,
   "maxCommentAgeDays": 7
+  ,"usSchedule": true,
+  "monthlyBudget": 2,
+  "adaptive": true,
+  "publicComments": true,
+  "books": [
+    {"title":"Oh, Moose! What Did You Do?", "asin":"B0HQT9JHYK", "url":"https://www.amazon.com/dp/B0HQT9JHYK"},
+    {"title":"Where's My Hat, Oh Silly Cat?", "asin":"B0HPGSJXMY", "url":"https://www.amazon.com/dp/B0HPGSJXMY"},
+    {"title":"The Dinosaur Who Became a Gamer", "asin":"B0HP6QLHZ9", "url":"https://www.amazon.com/dp/B0HP6QLHZ9"},
+    {"title":"Ricky Raccoon and the Garbage Truck", "asin":"B0HNGZBZV8", "url":"https://www.amazon.com/dp/B0HNGZBZV8"}
+  ],
+  "promotionUrls": ["https://www.amazon.com/dp/B0HQT9JHYK","https://www.amazon.com/dp/B0HPGSJXMY","https://www.amazon.com/dp/B0HP6QLHZ9","https://www.amazon.com/dp/B0HNGZBZV8"]
 }

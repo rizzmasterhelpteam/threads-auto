@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { MODEL, PROVIDER, validateBrand, validateDraft, eligibleReplies, buildRequest } from './core.mjs';
+import { dayPlan, localMinute, similar } from './strategy.mjs';
 
 const live = process.argv.includes('--live');
 const offline = process.argv.includes('--offline');
@@ -47,6 +48,10 @@ async function request(url, options, service) {
   if (!response.ok || data.error) {
     // Never print upstream payloads: they may echo access tokens or comment contents.
     const code = data.error?.code;
+    if (service === 'OpenRouter') {
+      const message = String(data.error?.message || '').replace(/(?:sk-|Bearer\s)[A-Za-z0-9_\-.]+/g, '[redacted]').slice(0,300);
+      console.log(`OpenRouter diagnostic: ${message}`);
+    }
     throw new Error(`${service} HTTP ${response.status}${Number.isInteger(code) ? `; API code ${code}` : ''}. Check credentials, permissions, quota and provider availability.`);
   }
   return data;
@@ -71,17 +76,29 @@ async function pages(path, params, maxPages = 3) {
   return items;
 }
 async function draft(kind, context, recent) {
+  if (live && brand.monthlyBudget && state.budget.spent + .01 > brand.monthlyBudget) throw new Error('Monthly AI budget reached');
+  if (live && brand.monthlyBudget) { state.budget.spent += .01; await checkpoint(); }
   const data = await request('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json', 'X-Title': 'Threads Auto' },
     body: JSON.stringify(buildRequest(kind, brand, context, recent)),
   }, 'OpenRouter');
+  if (live && brand.monthlyBudget) {
+    // Reserve a cent before every call; failures keep the reservation.
+    const cost = Number(data.usage?.cost);
+    if (Number.isFinite(cost) && cost >= 0) state.budget.spent += cost - .01;
+    await checkpoint();
+  }
   const content = data.choices?.[0]?.message?.content;
   if (typeof content !== 'string') throw new Error('OpenRouter returned no draft.');
   let parsed;
   try { parsed = JSON.parse(content); } catch { throw new Error('Model returned invalid JSON; nothing published.'); }
   if (data.usage) console.log(`AI tokens: input=${data.usage.prompt_tokens ?? '?'} output=${data.usage.completion_tokens ?? '?'}`);
-  return validateDraft(parsed, kind, brand, recent);
+  const text = validateDraft(parsed, kind, brand, recent);
+  if (text && recent.some(p => similar(p.text, text))) throw new Error('Similar draft rejected');
+  if (kind === 'post' && !isPromotion && (text.includes('amazon.com') || (brand.bookTitles || []).some(t=>text.includes(t)))) throw new Error('Promotion outside selected slot');
+  if (text && brand.promotionUrls) for (const url of text.match(/https?:\/\/[^\s]+/g) || []) if (!brand.promotionUrls.includes(url.replace(/[).,!?]+$/,''))) throw new Error('Unapproved product link');
+  return text;
 }
 
 let user;
@@ -99,10 +116,18 @@ const now = Date.now();
 const recentPosts = state.posts.filter(x => now - Date.parse(x.timestamp) < 86400000);
 const recentReplies = state.replies.filter(x => now - Date.parse(x.timestamp) < 86400000);
 const preview = [];
+const month = new Date().toISOString().slice(0,7);
+state.budget ||= { month, spent: 0 };
+if (state.budget.month !== month) state.budget = { month, spent: 0 };
+let selectedStyle = 'observation';
+let selectedBook = null;
+let isPromotion = false;
 
-async function publish(text, targetId) {
+async function publish(text, targetId, publicComment = false) {
   const container = await threads(`${user.id}/threads`, {
-    media_type: 'TEXT', text, ...(targetId ? { reply_to_id: targetId } : {}),
+    media_type: isPromotion && selectedBook?.coverUrl && !targetId ? 'IMAGE' : 'TEXT', text,
+    ...(isPromotion && selectedBook?.coverUrl && !targetId ? { image_url: selectedBook.coverUrl, alt_text: selectedBook.title + ' book cover' } : {}),
+    ...(targetId ? { reply_to_id: targetId } : {}),
   }, 'POST');
   if (!container.id) throw new Error('Threads did not return a container ID.');
   // Persist remotely BEFORE publishing. If a publish times out, later runs stop
@@ -119,7 +144,7 @@ async function publish(text, targetId) {
   if (!ready) throw new Error('Container not ready. Resolve pending state.');
   const result = await threads(`${user.id}/threads_publish`, { creation_id: container.id }, 'POST');
   if (!result.id) throw new Error('Publish outcome uncertain. Resolve pending state.');
-  const entry = { id: result.id, text, timestamp: new Date().toISOString(), ...(targetId ? { targetId } : {}) };
+  const entry = { id: result.id, text, timestamp: new Date().toISOString(), style: selectedStyle, promotion: !targetId && isPromotion, book: selectedBook?.asin || null, ...(targetId ? { targetId, publicComment } : {}) };
   (targetId ? state.replies : state.posts).push(entry);
   delete state.pending;
   // Keep recent data and a bounded deduplication history (about a month).
@@ -143,16 +168,43 @@ const isRegularPost = x => !x.is_reply && x.text !== 'hi how is your day today';
 const newestPostTime = Math.max(0, ...state.posts.filter(isRegularPost).map(x => Date.parse(x.timestamp)),
   ...recentThreads.filter(isRegularPost).map(x => Date.parse(x.timestamp)));
 const delayMinutes = state.nextPostDelayMinutes || brand.minimumPostMinutes;
-if (recentPosts.length < brand.maxPostsPerDay && now - newestPostTime >= delayMinutes * 60000) {
-  const text = await draft('post', { utcDate: new Date().toISOString() }, [...state.posts.slice(-30), ...recentThreads]);
+const today = dayPlan(new Date(now));
+if (!state.plan || state.plan.date !== today.date) state.plan = today;
+if (brand.adaptive && !offline && now - (state.lastInsights || 0) > 7 * 86400000) {
+  try {
+    const samples=[];
+    for (const p of state.posts.filter(p=>now-Date.parse(p.timestamp)>=86400000 && now-Date.parse(p.timestamp)<=8*86400000).slice(-40)) {
+      const data=await threads(`${p.id}/insights`, {metric:'views,likes,replies,reposts,quotes'});
+      const metrics=Object.fromEntries((data.data||[]).map(x=>[x.name,x.values?.[0]?.value||0]));
+      samples.push({style:p.style||'observation', ageHours:Math.floor((now-Date.parse(p.timestamp))/3600000), ...metrics});
+    }
+    state.performance=samples; state.lastInsights=now;
+    console.log('Insights available; weekly style statistics updated');
+  } catch { console.log('Insights unavailable: requires threads_manage_insights; posting can continue'); }
+}
+const dueSlot = state.plan.slots.findIndex((minute,i)=>minute<=localMinute(new Date(now)) && !state.plan.completed.includes(i));
+const styles=['short joke','reader observation','parent reading humor','playful question'];
+selectedStyle=styles[Math.floor(Math.random()*styles.length)];
+if (brand.adaptive && Math.random()>=.25 && state.performance?.length>=8) {
+  const totals={};
+  for(const p of state.performance.filter(p=>p.ageHours<=48)) { const t=totals[p.style] ||= {sum:0,n:0}; t.sum+=(p.replies*3+p.likes+p.reposts*2+p.quotes*2)/Math.max(1,p.views); t.n++; }
+  const ranked=Object.entries(totals).filter(([,v])=>v.n>=2).sort((a,b)=>b[1].sum/b[1].n-a[1].sum/a[1].n);
+  if(ranked.length) selectedStyle=ranked[0][0];
+}
+isPromotion=brand.usSchedule && state.plan.promotions.includes(dueSlot);
+selectedBook=isPromotion ? brand.books[(state.bookRotation||0)%brand.books.length] : null;
+if (recentPosts.length < brand.maxPostsPerDay && now - newestPostTime >= delayMinutes * 60000 && (!brand.usSchedule || (dueSlot>=0 && localMinute(new Date(now))<1320))) {
+  const text = await draft('post', { utcDate: new Date().toISOString(), style:selectedStyle, promotion:isPromotion, selectedBook, performance:state.performance||[], instruction: isPromotion ? 'Softly promote only selectedBook with its approved URL; no price or invented story content.' : 'Original natural post. No book promotion or links.' }, [...state.posts.slice(-60), ...recentThreads]);
   if (text) {
     if (live) {
       state.nextPostDelayMinutes = brand.minimumPostMinutes + Math.floor(Math.random() * ((brand.maximumPostMinutes || brand.minimumPostMinutes) - brand.minimumPostMinutes + 1));
+      if(brand.usSchedule) { state.plan.completed.push(dueSlot); if(isPromotion) state.bookRotation=(state.bookRotation||0)+1; }
       await publish(text);
     }
     else preview.push({ kind: 'post', text });
   }
 } else console.log('Post skipped: spacing or daily cap.');
+isPromotion=false;
 
 let replyCount = 0;
 let replyAttempts = 0;
@@ -173,3 +225,18 @@ if (!live) {
   await writeFile('preview.json', `${JSON.stringify(preview, null, 2)}\n`);
   console.log(`Saved ${preview.length} draft(s) to preview.json. Nothing published.`);
 }
+if (brand.publicComments && !offline) {
+  try {
+    const results=await pages('keyword_search', {q:brand.topics[Math.floor(Math.random()*brand.topics.length)], search_type:'RECENT', fields:'id,text,username,timestamp,is_reply', limit:'10'},1);
+    console.log('Public search available');
+    let count=recentReplies.filter(p=>p.publicComment).length;
+    for(const p of eligibleReplies(results,state,user.id,now,1).filter(p=>!p.is_reply).slice(0,2)) {
+      if(count>=10 || recentReplies.length+replyCount>=brand.maxRepliesPerDay) break;
+      const text=await draft('reply',{rootPost:p.text,comment:p.text,instruction:'Only respond if relevant to children books or family reading. Add a useful or funny original thought; never promote or link a book.'},state.replies.slice(-60));
+      if(!text || /https?:\/\//.test(text)) continue;
+      if(live) await publish(text,p.id,true); else console.log('Public comment draft:',text);
+      count++;
+    }
+  } catch(error) { console.log('Public commenting unavailable or skipped:', error.message); }
+}
+if(live) await checkpoint();
