@@ -21,6 +21,14 @@
       "style": "playful question",
       "promotion": false,
       "book": null
+    },
+    {
+      "id": "17962545783296319",
+      "text": "Going to bed early sounds great until it’s time to go to bed early.",
+      "timestamp": "2026-12-01T12:06:07.354Z",
+      "style": "observation",
+      "promotion": false,
+      "book": null
     }
   ],
   "replies": [],
@@ -50,11 +58,5 @@
   },
   "performance": [],
   "lastInsights": 1796050795146,
-  "nextPostDelayMinutes": 94,
-  "pending": {
-    "containerId": "17873226063663409",
-    "targetId": null,
-    "text": "Going to bed early sounds great until it’s time to go to bed early.",
-    "timestamp": "2026-12-01T12:06:03.073Z"
-  }
+  "nextPostDelayMinutes": 94
 }
