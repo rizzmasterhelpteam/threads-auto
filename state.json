@@ -29,6 +29,14 @@
       "style": "observation",
       "promotion": false,
       "book": null
+    },
+    {
+      "id": "18107745014649582",
+      "text": "The best sleep of the week happens on Saturday morning, the one day you promised yourself you would get up early. The bed knows. It collects interest all week and cashes out at the worst possible time.",
+      "timestamp": "2026-12-01T23:17:08.135Z",
+      "style": "parent reading humor",
+      "promotion": false,
+      "book": null
     }
   ],
   "replies": [],
@@ -64,11 +72,5 @@
   "trendBatch": {
     "startCount": 3,
     "createdAt": 1796167006985
-  },
-  "pending": {
-    "containerId": "17873312994663409",
-    "targetId": null,
-    "text": "The best sleep of the week happens on Saturday morning, the one day you promised yourself you would get up early. The bed knows. It collects interest all week and cashes out at the worst possible time.",
-    "timestamp": "2026-12-01T23:17:03.581Z"
   }
 }
