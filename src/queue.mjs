@@ -33,23 +33,23 @@ export function validateBatch(batch, brand, count, recent, review = false, promo
   const promotions = batch.posts.filter(p => p.kind === 'promotion').length;
   const posts = batch.posts.map((post, index) => {
     try {
-    if (!['everyday', 'reading', 'author', 'question', 'promotion'].includes(post.kind)) throw new Error('Unknown post kind');
-    const text = validateDraft({ action: 'publish', text: post.text }, 'post', brand, accepted);
-    if (/\b(?:my|our) (?:kids?|children|toddler|wife|husband|dog|cat|houseplants?)\b/i.test(text)) throw new Error('Unsupported personal detail');
-    const words = normalize(text).split(' ');
-    if (reference.references.some(example => {
-      const original = normalize(example);
-      return words.some((_, i) => i + 5 <= words.length && original.includes(words.slice(i, i + 5).join(' ')));
-    })) throw new Error('Reference phrase copied');
-    if (accepted.some(p => similar(p.text, text)) || reference.rejected.some(p => normalize(p) === normalize(text))) throw new Error('Repeated or rejected content');
-    const book = brand.books.find(b => b.asin === post.bookAsin);
-    const links = text.match(/https?:\/\/[^\s]+/g) || [];
-    if (post.kind === 'promotion') {
-      if (!book || !text.includes(book.url) || links.some(link => link !== book.url)) throw new Error('Invalid book promotion');
-    } else if (links.length || post.bookAsin || brand.books.some(b => text.includes(b.title)) ||
-      /\b(?:my (?:picture )?book|my story|my novel|I wrote|mine's got|milo|ricky raccoon|dino boy)\b/i.test(text)) throw new Error('Promotion outside promotion slot');
-    accepted.push({ text });
-    return { id: index, kind: post.kind, text, bookAsin: book?.asin || null, status: 'queued' };
+      if (!['everyday', 'reading', 'author', 'question', 'promotion'].includes(post.kind)) throw new Error('Unknown post kind');
+      const text = validateDraft({ action: 'publish', text: post.text }, 'post', brand, accepted);
+      if (/\b(?:my|our) (?:kids?|children|toddler|wife|husband|dog|cat|houseplants?)\b/i.test(text)) throw new Error('Unsupported personal detail');
+      const words = normalize(text).split(' ');
+      if (reference.references.some(example => {
+        const original = normalize(example);
+        return words.some((_, i) => i + 5 <= words.length && original.includes(words.slice(i, i + 5).join(' ')));
+      })) throw new Error('Reference phrase copied');
+      if (accepted.some(p => similar(p.text, text)) || reference.rejected.some(p => normalize(p) === normalize(text))) throw new Error('Repeated or rejected content');
+      const book = brand.books.find(b => b.asin === post.bookAsin);
+      const links = text.match(/https?:\/\/[^\s]+/g) || [];
+      if (post.kind === 'promotion') {
+        if (!book || !text.includes(book.url) || links.some(link => link !== book.url)) throw new Error('Invalid book promotion');
+      } else if (links.length || post.bookAsin || brand.books.some(b => text.includes(b.title)) ||
+        /\b(?:my (?:picture )?book|my story|my novel|I wrote|mine's got|milo|ricky raccoon|dino boy)\b/i.test(text)) throw new Error('Promotion outside promotion slot');
+      accepted.push({ text });
+      return { id: index, kind: post.kind, text, bookAsin: book?.asin || null, status: 'queued' };
     } catch (error) {
       if (!holdInvalid) throw error;
       return { id: index, kind: post.kind, text: post.text, bookAsin: post.bookAsin || null,

@@ -56,3 +56,13 @@ test('daily queue plan has at most one promotional slot', () => {
     assert.ok(plan.slots.at(-1) < 1320);
   }
 });
+
+test('a held invalid draft does not discard other valid queue entries', () => {
+  const batch = { posts: [
+    { kind: 'everyday', text: 'My dog ate my reading list.', bookAsin: null },
+    { kind: 'everyday', text: 'The grocery list has exactly one job and somehow stays on the kitchen counter.', bookAsin: null },
+  ], replies: [] };
+  const result = validateBatch(batch, brand, 2, [], false, false, true);
+  assert.equal(result.posts[0].status, 'held-validation');
+  assert.equal(result.posts[1].status, 'queued');
+});

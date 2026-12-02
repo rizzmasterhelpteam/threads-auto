@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { validateDraft } from './core.mjs';
 
 export const WRITER_MODEL = 'deepseek/deepseek-v4-flash-0731';
@@ -101,7 +102,7 @@ export async function writeEngagement(input, brand, options = {}) {
   }
   const generated = await callWriter([
     { role: 'system', content: reference.voice + '\n' + reference.rules.join('\n') +
-      '\nReturn JSON {replies:[{contextId:string,text:string,bookAsin:string|null}]}. Use the supplied IDs. Skip irrelevant candidates by omitting them. Each reply must fit the actual comment and context. Keep it brief. Recommend our books only if asked or directly relevant to a request for recommendations. Use I wrote or my book for recommendations. Link only if the person explicitly asks for a link. Never claim personal experiences, household members, pets or purchases. Do not invent a different conversation.' },
+      '\nReturn JSON {replies:[{contextId:string,text:string,bookAsin:string|null}]}. Use the supplied IDs. Skip irrelevant candidates by omitting them. Each reply must fit the actual comment and context. Keep it brief. Recommend our books only if asked or directly relevant to a request for recommendations. Use I wrote or my book for recommendations. Link only if the person explicitly asks for a link. Never claim personal experiences, household members, pets or purchases. Do not describe your own habits, routine, schedule, past events or medical conditions. In replies, use observations about the supplied conversation instead of generic first-person storytelling. Do not invent a different conversation.' },
     { role: 'user', content: JSON.stringify({
       candidates: input.candidates, books: brand.books.map(b => publicBook(b)),
       references: reference.references, recent: input.recent || [],
@@ -115,6 +116,10 @@ export async function writeEngagement(input, brand, options = {}) {
     if (!c || used.has(c.id)) throw new Error('Unknown or duplicated conversation ID.');
     used.add(c.id);
     let text = validateDraft({ action: 'publish', text: reply.text }, 'reply', brand);
+    if (/\bI (?:find|have|always|usually|also|remember|bought|work)\b|\bmy (?:kids?|children|dog|cat|characters|routine|ADHD)\b|\bADHD\b.{0,100}\bme\b/i.test(text)) {
+      held.push({ id: c.id, reason: 'Unsupported personal experience.' });
+      continue;
+    }
     const aliases = { B0HQT9JHYK: /\bmilo\b|oh,? moose/i, B0HPGSJXMY: /silly cat/i, B0HP6QLHZ9: /dino boy|dinosaur who became/i, B0HNGZBZV8: /ricky raccoon/i };
     const mentioned = brand.books.filter(b => text.toLowerCase().includes(b.title.toLowerCase()) || text.includes(b.asin) || aliases[b.asin]?.test(text));
     const book = brand.books.find(b => b.asin === reply.bookAsin) || mentioned[0];
@@ -138,6 +143,15 @@ export async function writeEngagement(input, brand, options = {}) {
 async function main() {
   const [mode, inputPath, outputPath] = process.argv.slice(2);
   if (mode !== '--engagement' || !inputPath || !outputPath) throw new Error('Use --engagement input.json output.json');
+  if (!process.env.OPENROUTER_API_KEY && process.platform === 'win32') {
+    // Hermes strips secrets from terminal environments. DPAPI decrypts only inside this writer process.
+    const script = "$ErrorActionPreference = 'Stop'; Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1'); $path = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'hermes/writer-key.dpapi'; $cipher = (Get-Content -LiteralPath $path -Raw).Trim(); $secure = ConvertTo-SecureString -String $cipher; [System.Net.NetworkCredential]::new('', $secure).Password";
+    try {
+      process.env.OPENROUTER_API_KEY = execFileSync('powershell.exe', [
+        '-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64'),
+      ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 15000 }).trim();
+    } catch { throw new Error('Local writer credential could not be unlocked for this Windows user.'); }
+  }
   if (!process.env.OPENROUTER_API_KEY) throw new Error('OpenRouter key unavailable.');
   const input = JSON.parse(await readFile(inputPath, 'utf8'));
   const brand = JSON.parse(await readFile(new URL('../config/brand-2.json', import.meta.url), 'utf8'));
