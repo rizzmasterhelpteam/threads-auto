@@ -56,6 +56,15 @@
       "timestamp": "2026-12-02T10:16:42+0000",
       "promotion": true,
       "source": "live-sync"
+    },
+    {
+      "id": "18084148352449541",
+      "text": "My fitness plan is mostly just carrying groceries from the car to the kitchen, and I'm pretty sure that counts.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/Dgc3BQZls3w",
+      "timestamp": "2026-12-02T15:18:52+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null
     }
   ],
   "replies": [],
@@ -167,15 +176,5 @@
       "output": 360
     }
   ],
-  "aiRetryAfter": null,
-  "pending": {
-    "containerId": "17873427111663409",
-    "targetId": null,
-    "text": "My fitness plan is mostly just carrying groceries from the car to the kitchen, and I'm pretty sure that counts.",
-    "timestamp": "2026-12-02T15:18:50.526Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "publishedId": "18084148352449541"
-  }
+  "aiRetryAfter": null
 }
