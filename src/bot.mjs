@@ -230,6 +230,10 @@ async function runQueue() {
     state.queuePlan = plan;
     state.queue = null;
   }
+  if (live && livePosts(state.posts, now).length >= 8) {
+    console.log('Live-post cap reached; no AI request used.');
+    return;
+  }
   if (!live || !state.queue) {
     // Avoid generating during polling before the US posting window.
     if (live && (localMinute(new Date(now)) < 480 || localMinute(new Date(now)) >= 1320)) return;
