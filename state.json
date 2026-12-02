@@ -184,6 +184,7 @@
     "timestamp": "2026-12-02T18:20:10.626Z",
     "style": "everyday",
     "promotion": false,
-    "book": null
+    "book": null,
+    "publishedId": "17905306671676656"
   }
 }
