@@ -107,7 +107,55 @@
     ],
     "completed": []
   },
-  "queue": null,
+  "queue": {
+    "date": "2026-12-02",
+    "model": "deepseek/deepseek-v4-flash-0731",
+    "provider": "relace/fp4",
+    "posts": [
+      {
+        "id": 0,
+        "kind": "everyday",
+        "text": "I have a love-hate relationship with the snooze button. I love it for nine minutes, then hate it for the rest of the day.",
+        "bookAsin": null,
+        "status": "queued"
+      },
+      {
+        "id": 1,
+        "kind": "everyday",
+        "text": "My fitness plan is mostly just carrying groceries from the car to the kitchen, and I'm pretty sure that counts.",
+        "bookAsin": null,
+        "status": "queued"
+      },
+      {
+        "id": 2,
+        "kind": "reading",
+        "text": "Reading the same picture book for the fifth time tonight, and the kid still laughs at the same page. Honestly, that's the best review I could ask for.",
+        "bookAsin": null,
+        "status": "queued"
+      },
+      {
+        "id": 3,
+        "kind": "everyday",
+        "text": "Me: I'm not going to buy anything, just browsing.\nAlso me: Buys a garlic press, a mini ladder, and a mug shaped like a frog.",
+        "bookAsin": null,
+        "status": "queued"
+      },
+      {
+        "id": 4,
+        "kind": "everyday",
+        "text": "I'm on the last chip. Do I eat it and enjoy it, or save it for later like a responsible adult? This is the real struggle.",
+        "bookAsin": null,
+        "status": "queued"
+      },
+      {
+        "id": 5,
+        "kind": "author",
+        "text": "Writing for kids keeps you honest. You can't hide behind fancy words or long tangents. They just want a good story, and they'll tell you if you missed the mark. That's the best feedback loop.",
+        "bookAsin": null,
+        "status": "queued"
+      }
+    ]
+  },
   "aiCalls": 1,
   "writerUsage": [
     {
@@ -118,5 +166,6 @@
       "input": 2278,
       "output": 360
     }
-  ]
+  ],
+  "aiRetryAfter": null
 }
