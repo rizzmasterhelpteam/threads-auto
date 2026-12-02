@@ -91,5 +91,22 @@
   "trendBatch": {
     "startCount": 3,
     "createdAt": 1796167006985
-  }
+  },
+  "queuePlan": {
+    "date": "2026-12-02",
+    "slots": [
+      496,
+      566,
+      652,
+      726,
+      839,
+      934
+    ],
+    "promotions": [
+      2
+    ],
+    "completed": []
+  },
+  "queue": null,
+  "aiCalls": 1
 }
