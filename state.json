@@ -140,7 +140,7 @@
         "kind": "reading",
         "text": "Reading the same picture book for the fifth time tonight, and the kid still laughs at the same page. Honestly, that's the best review I could ask for.",
         "bookAsin": null,
-        "status": "queued"
+        "status": "missed"
       },
       {
         "id": 3,
@@ -176,5 +176,14 @@
       "output": 360
     }
   ],
-  "aiRetryAfter": null
+  "aiRetryAfter": null,
+  "pending": {
+    "containerId": "17873456670663409",
+    "targetId": null,
+    "text": "Me: I'm not going to buy anything, just browsing.\nAlso me: Buys a garlic press, a mini ladder, and a mug shaped like a frog.",
+    "timestamp": "2026-12-02T18:20:10.626Z",
+    "style": "everyday",
+    "promotion": false,
+    "book": null
+  }
 }
