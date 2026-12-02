@@ -65,6 +65,15 @@
       "style": "everyday",
       "promotion": false,
       "book": null
+    },
+    {
+      "id": "17905306671676656",
+      "text": "Me: I'm not going to buy anything, just browsing.\nAlso me: Buys a garlic press, a mini ladder, and a mug shaped like a frog.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DgdLxY3GBFk",
+      "timestamp": "2026-12-02T18:20:12+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null
     }
   ],
   "replies": [],
@@ -176,15 +185,5 @@
       "output": 360
     }
   ],
-  "aiRetryAfter": null,
-  "pending": {
-    "containerId": "17873456670663409",
-    "targetId": null,
-    "text": "Me: I'm not going to buy anything, just browsing.\nAlso me: Buys a garlic press, a mini ladder, and a mug shaped like a frog.",
-    "timestamp": "2026-12-02T18:20:10.626Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "publishedId": "17905306671676656"
-  }
+  "aiRetryAfter": null
 }
