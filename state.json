@@ -20,7 +20,8 @@
       "timestamp": "2026-12-01T11:55:51.960Z",
       "style": "playful question",
       "promotion": false,
-      "book": null
+      "book": null,
+      "deletedAt": "2026-12-02T15:18:41.552Z"
     },
     {
       "id": "17962545783296319",
@@ -37,6 +38,24 @@
       "style": "parent reading humor",
       "promotion": false,
       "book": null
+    },
+    {
+      "id": "18084800450551640",
+      "is_reply": false,
+      "permalink": "https://www.threads.com/@jake_west_real/post/DgcZSV4I5rk",
+      "text": "Story time never goes according to plan, and that's the best part. Where's My Hat, Oh Silly Cat? https://www.amazon.com/dp/B0HPGSJXMY",
+      "timestamp": "2026-12-02T10:59:00+0000",
+      "promotion": true,
+      "source": "live-sync"
+    },
+    {
+      "id": "18118303370115228",
+      "is_reply": false,
+      "permalink": "https://www.threads.com/@jake_west_real/post/DgcUch3o2_0",
+      "text": "A quiet house with a pet around is never a good sign.\n\nOh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
+      "timestamp": "2026-12-02T10:16:42+0000",
+      "promotion": true,
+      "source": "live-sync"
     }
   ],
   "replies": [],
