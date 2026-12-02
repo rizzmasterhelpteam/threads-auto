@@ -18,6 +18,10 @@ test('Wafer-only routing has no fallback', () => {
   assert.equal(request.model, 'z-ai/glm-5.3-flash');
   assert.deepEqual(request.provider, { only: ['wafer/us'], allow_fallbacks: false });
 });
+test('post generation can skip a weak draft using empty text', () => {
+  assert.equal(validateDraft({ action: 'skip', text: '' }, 'post', brand), null);
+  assert.throws(() => validateDraft({ action: 'skip', text: 'Unclear joke.' }, 'post', brand));
+});
 test('invalid, duplicate and unapproved links are rejected', () => {
   for (const text of ['', 'x'.repeat(501), 'https://evil.example/deal', 'Hello WORLD!']) {
     assert.throws(() => validateDraft({ action: 'publish', text }, 'post', brand, [{ text: 'hello world' }]));
