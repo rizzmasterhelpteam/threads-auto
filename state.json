@@ -108,5 +108,15 @@
     "completed": []
   },
   "queue": null,
-  "aiCalls": 1
+  "aiCalls": 1,
+  "writerUsage": [
+    {
+      "timestamp": "2026-12-02T15:18:46.084Z",
+      "model": "deepseek/deepseek-v4-flash-0731",
+      "provider": "Relace",
+      "cost": 0.00020986,
+      "input": 2278,
+      "output": 360
+    }
+  ]
 }
