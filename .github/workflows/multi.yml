@@ -10,14 +10,15 @@ on:
         required: true
         type: string
       mode:
-        description: Run mode
+        description: Run mode (scheduled is for the hosted timer)
         type: choice
         default: preview
-        options: [preview, live, test]
+        options: [preview, live, test, scheduled]
 permissions:
   contents: write
 jobs:
   accounts:
+    if: github.event_name != 'schedule' || vars.THREADS_EXTERNAL_SCHEDULER != 'true'
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.accounts.outputs.matrix }}
@@ -59,8 +60,11 @@ jobs:
         env:
           ENABLED: ${{ vars[matrix.enabled] }}
           EVENT: ${{ github.event_name }}
+          MODE: ${{ inputs.mode || 'scheduled' }}
         run: |
-          if [ "$EVENT" = workflow_dispatch ] || [ "$ENABLED" = true ]; then echo 'run=true' >> "$GITHUB_OUTPUT"; fi
+          if [ "$ENABLED" = true ] || { [ "$EVENT" = workflow_dispatch ] && [ "$MODE" != scheduled ]; }; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Prepare isolated account state
         if: steps.gate.outputs.run == 'true'
         env:

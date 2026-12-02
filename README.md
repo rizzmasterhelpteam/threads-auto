@@ -27,7 +27,15 @@ Manual runs take an account number or `all`, and mode `preview`, `live` or `test
 5. Open **Actions → Threads bot → Run workflow**, select `preview`, and run it. Download the `threads-preview` artifact to review the generated text. Preview reads your account and uses paid AI calls, but never posts or updates publishing state. If there are no unanswered comments, it produces no reply drafts. Failures appear in the run logs without credentials or upstream response payloads.
 6. In [repository Actions variables](https://github.com/rizzmasterhelpteam/threads-auto/settings/variables/actions), create `BOT_ENABLED` with value `true`. Optionally add `THREADS_USER_ID` to enforce a specific account ID. Run the workflow manually with `live` once. Scheduled runs then occur at UTC minutes **07, 22, 37, 52** each hour. To pause, change `BOT_ENABLED` to `false` (wait for any already running job to finish).
 
-You do not need a GitHub personal access token: the workflow uses its own `GITHUB_TOKEN` with contents write access to checkpoint state. Repository/org policies or branch protection must permit workflow writes to `bot-state`.
+For GitHub's built-in timer, no personal access token is needed. The workflow uses its own `GITHUB_TOKEN` with contents write access to checkpoint state. Repository/org policies or branch protection must permit workflow writes to `bot-state`.
+
+## Hosted scheduler
+
+The Cloudflare Worker in `scheduler/` sends a workflow dispatch every 15 minutes. The `scheduled` mode honors each account's enable flag, planned posting window, spacing and caps. Threads and OpenRouter credentials stay in GitHub Actions.
+
+1. Sign in to Cloudflare with `npx wrangler login`. Create a fine-grained GitHub token restricted to this repository with **Actions: Read and write**. Set an expiration and store the token only as the Worker's secret.
+2. From the repository root, run `npx wrangler secret put GITHUB_DISPATCH_TOKEN --config scheduler/wrangler.toml` and enter the token when prompted. Then run `npx wrangler deploy --config scheduler/wrangler.toml`.
+3. Check that **Threads accounts** receives a successful `workflow_dispatch` from the Worker. Then set the repository Actions variable `THREADS_EXTERNAL_SCHEDULER=true` to skip the original GitHub cron. Remove that variable or set it to `false` to switch back to GitHub cron if the Worker is paused.
 
 ## What each run does
 

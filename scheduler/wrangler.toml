@@ -1,0 +1,11 @@
+name = "threads-auto-scheduler"
+main = "worker.mjs"
+compatibility_date = "2026-12-02"
+workers_dev = false
+preview_urls = false
+
+[observability]
+enabled = true
+
+[triggers]
+crons = ["7,22,37,52 * * * *"]
