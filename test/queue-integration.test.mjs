@@ -20,7 +20,11 @@ const drafts = [
 function run(directory, scenario, recoveredText = '') {
   const script = `
     import {writeSync} from 'node:fs';
-    Date.now = () => Date.parse('2026-12-02T18:00:00Z');
+    const NativeDate = Date;
+    globalThis.Date = class extends NativeDate {
+      constructor(...args) { super(...(args.length ? args : ['2026-12-02T18:00:00Z'])); }
+      static now() { return NativeDate.parse('2026-12-02T18:00:00Z'); }
+    };
     Math.random = () => 0.5;
     globalThis.fetch = async (url, options = {}) => {
       url = String(url);
