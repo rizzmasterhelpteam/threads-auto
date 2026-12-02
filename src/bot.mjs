@@ -4,7 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { MODEL, PROVIDER, validateBrand, validateDraft, eligibleReplies, buildRequest } from './core.mjs';
 import { dayPlan, localMinute, similar } from './strategy.mjs';
 import { needsTrendBatch, safeTrendTitles } from './trends.mjs';
-import { batchRequest, validateBatch, livePosts, queuedDue, FREE_MODEL, reference } from './queue.mjs';
+import { batchRequest, validateBatch, livePosts, queuedDue, WRITER_MODEL, reference } from './queue.mjs';
+import { callWriter, checkBookDraft, WRITER_PROVIDER } from './writer.mjs';
 
 const live = process.argv.includes('--live');
 const offline = process.argv.includes('--offline');
@@ -161,7 +162,7 @@ async function publish(text, targetId, publicComment = false) {
   console.log(`Published ${targetId ? 'reply' : 'post'}: ${result.id}`);
 }
 
-console.log(`Mode=${live ? 'LIVE' : 'PREVIEW'} model=${brand.useDraftQueue ? FREE_MODEL : MODEL} provider=${brand.useDraftQueue ? 'OpenRouter free route' : PROVIDER}`);
+console.log(`Mode=${live ? 'LIVE' : 'PREVIEW'} model=${brand.useDraftQueue ? WRITER_MODEL : MODEL} provider=${brand.useDraftQueue ? WRITER_PROVIDER : PROVIDER}`);
 if (brand.useDraftQueue && exactTest) throw new Error('Queued account uses reviewed drafts. Exact-test publishing is disabled.');
 if (exactTest) {
   if (!live || offline || !exactTest.trim() || [...exactTest].length > 500) throw new Error('Invalid exact test request');
@@ -178,7 +179,7 @@ if (brand.useDraftQueue) {
 }
 
 async function runQueue() {
-  console.log(`Queue model=${FREE_MODEL}; GitHub owns posts; Hermes owns engagement.`);
+  console.log(`Queue model=${WRITER_MODEL}; GitHub owns posts; Hermes owns engagement.`);
   if (!offline) console.log(`Read-only account check: @${user.username}; recent live posts=${recentThreads.filter(p => !p.is_reply).length}; pending browser draft matches=${recentThreads.filter(p => p.text === 'The coffee is cold again.').length}`);
   if (process.argv.includes('--inspect')) {
     console.log(JSON.stringify({ username: user?.username, userId: user?.id,
@@ -230,6 +231,15 @@ async function runQueue() {
     state.queuePlan = plan;
     state.queue = null;
   }
+  if (state.queue && state.queue.model !== WRITER_MODEL) state.queue = null;
+  const onUsage = async event => {
+    if (event.attempt) state.aiCalls = (state.aiCalls || 0) + 1;
+    else {
+      state.writerUsage = [...(state.writerUsage || []), event].slice(-500);
+      console.log('Writer usage: ' + JSON.stringify(event));
+    }
+    if (live) await checkpoint();
+  };
   if (live && livePosts(state.posts, now).length >= 8) {
     console.log('Live-post cap reached; no AI request used.');
     return;
@@ -242,39 +252,21 @@ async function runQueue() {
     const context = { ...brand, bookRotation: state.bookRotation || 0 };
     const requestBody = batchRequest(context, count, [...state.posts, ...recentThreads], !live, promotionAllowed);
     if (live && state.aiRetryAfter && now < state.aiRetryAfter) return;
-    let data;
-    state.aiCalls = (state.aiCalls || 0) + 1;
-    if (live) await checkpoint();
-    try {
-      data = await request('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json', 'X-Title': 'Threads batch queue' },
-        body: JSON.stringify(requestBody),
-      }, 'OpenRouter');
-    } catch (error) {
-      if (live) {
-        state.aiRetryAfter = now + (/429/.test(error.message) ? 3600000 : 1200000);
-        await checkpoint();
-      }
-      throw error;
-    }
     let batch;
     try {
-      const content = data.choices?.[0]?.message?.content;
-      if (typeof content !== 'string' || !content.trim()) throw new Error('Provider returned no draft text');
-      const parsed = JSON.parse(content.trim().replace(/^\x60\x60\x60(?:json)?\s*/, '').replace(/\s*\x60\x60\x60$/, ''));
-      batch = validateBatch(parsed, brand, count, [...state.posts, ...recentThreads], !live, promotionAllowed);
+      const parsed = await callWriter(requestBody.messages, { onUsage });
+      batch = validateBatch(parsed, brand, count, [...state.posts, ...recentThreads], !live, promotionAllowed, live);
     } catch (error) {
-      if (live) { state.aiRetryAfter = now + 3600000; await checkpoint(); }
-      throw new Error(`Batch validation failed: ${error.message}`);
+      if (live) { state.aiRetryAfter = now + (error.retryAfterMs || 3600000); await checkpoint(); }
+      throw error;
     }
-    console.log(`Batch generated with one AI request; input=${data.usage?.prompt_tokens ?? '?'} output=${data.usage?.completion_tokens ?? '?'} cost=${data.usage?.cost ?? '?'}`);
+    console.log('Batch generated using the shared DeepSeek writer.');
     if (!live) {
-      await writeFile('preview.json', JSON.stringify({ ...batch, contexts: reference.reviewConversations, model: FREE_MODEL, reviewRequired: true }, null, 2) + '\n');
+      await writeFile('preview.json', JSON.stringify({ ...batch, contexts: reference.reviewConversations, model: WRITER_MODEL, reviewRequired: true }, null, 2) + '\n');
       console.log('Review batch saved to preview.json.');
       return;
     }
-    state.queue = { date: plan.date, posts: batch.posts };
+    state.queue = { date: plan.date, model: WRITER_MODEL, provider: WRITER_PROVIDER, posts: batch.posts };
     state.aiRetryAfter = null;
     await checkpoint();
   }
@@ -295,6 +287,26 @@ async function runQueue() {
   selectedStyle = post.kind;
   isPromotion = post.kind === 'promotion';
   selectedBook = brand.books.find(b => b.asin === post.bookAsin) || null;
+  if (isPromotion && post.bookCheck !== 'passed') {
+    if (state.aiRetryAfter && now < state.aiRetryAfter) return;
+    let checked;
+    try { checked = await checkBookDraft(post.text, selectedBook, { allowLink: true, onUsage }); }
+    catch (error) {
+      state.aiRetryAfter = now + (error.retryAfterMs || 3600000);
+      await checkpoint();
+      throw error;
+    }
+    if (!checked.factChecked) {
+      post.status = 'held-fact-check';
+      post.issues = checked.issues;
+      await checkpoint();
+      console.log('Book draft held after correction and recheck.');
+      return;
+    }
+    post.text = validateDraft({ action: 'publish', text: checked.text }, 'post', brand);
+    post.bookCheck = 'passed';
+    await checkpoint();
+  }
   await publish(post.text);
   post.status = 'published';
   if (isPromotion) state.bookRotation = (state.bookRotation || 0) + 1;

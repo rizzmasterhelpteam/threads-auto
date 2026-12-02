@@ -1,0 +1,26 @@
+{
+  "B0HQT9JHYK": {
+    "premise": "Milo is a curious zoo moose who goes into town and gets into a series of mishaps.",
+    "supporting": ["A little red bike is too small for Milo.", "Trying to ride the bike lands Milo in a baker's big pink cake.", "Milo tries on a stack of hats and sneezes, sending the hats flying.", "Milo chases a little white dog and falls into mud."],
+    "ending": ["Milo gets lost after dark and misses the zoo.", "The keeper finds Milo and walks him home."],
+    "corrections": ["Milo lands in the cake after a bike mishap. He does not steal the cake.", "Milo is a zoo moose, not a household pet."]
+  },
+  "B0HPGSJXMY": {
+    "premise": "A little boy and his mischievous cat search for the boy's favorite hat in a silly rhyming story.",
+    "supporting": ["Cat keeps bringing back the wrong hats.", "The hats include a very tall hat, a cheese-covered hat, a cake-shaped hat, and a shoe-shaped hat."],
+    "ending": ["The boy describes a red hat with a yellow star.", "Cat finds the hat in his basket.", "Cat grabs the hat and runs away again."],
+    "corrections": ["The boy is looking for his own hat. Avoid inventing a different owner or a lost-cat plot."]
+  },
+  "B0HP6QLHZ9": {
+    "premise": "Pip introduces Dino Boy to a video game where a duck collects stars.",
+    "supporting": ["The small gamepad is awkward for Dino's claws.", "Button mashing makes the game harder.", "A surprise button fills the screen with ducks.", "Pip encourages Dino to slow down.", "A dancing crab is one of the game's obstacles."],
+    "ending": ["Pip finds a larger gamepad.", "Dino completes the game by being patient and trying again."],
+    "corrections": ["Pip is Dino's friend. Avoid invented competitions, online streaming, game titles or professional gaming claims."]
+  },
+  "B0HNGZBZV8": {
+    "premise": "Ricky takes a big green garbage truck for a drive and mistakes people's belongings for trash.",
+    "supporting": ["Ricky gets in while the driver is taking a break.", "He collects a woman's hat, a boy's birthday cake, and a puppy's red ball.", "The owners run after the truck."],
+    "ending": ["The owners explain the mix-up.", "Ricky apologizes and returns their belongings.", "Ricky learns to ask before throwing things away and collects real trash."],
+    "corrections": ["Ricky's collection is a mistaken judgment about trash. Avoid presenting it as deliberate theft or malicious behavior."]
+  }
+}

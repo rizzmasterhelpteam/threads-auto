@@ -1,16 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { batchRequest, validateBatch, livePosts, queuedDue, FREE_MODEL } from '../src/queue.mjs';
+import { batchRequest, validateBatch, livePosts, queuedDue, WRITER_MODEL } from '../src/queue.mjs';
 import { dayPlan } from '../src/strategy.mjs';
 
 const brand = JSON.parse(readFileSync(new URL('../config/brand-2.json', import.meta.url)));
 const now = Date.parse('2026-12-02T18:00:00Z');
 
-test('one free-model request contains the batch and review conversations', () => {
+test('one pinned writer request contains the batch and review conversations', () => {
   const request = batchRequest(brand, 8, [], true);
-  assert.equal(request.model, FREE_MODEL);
-  assert.ok(request.model.endsWith(':free'));
+  assert.equal(request.model, WRITER_MODEL);
+  assert.equal(request.model, 'deepseek/deepseek-v4-flash-0731');
+  assert.deepEqual(request.provider.only, ['relace/fp4']);
   assert.equal(request.provider.allow_fallbacks, false);
   const context = JSON.parse(request.messages[1].content);
   assert.equal(context.count, 8);

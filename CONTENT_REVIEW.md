@@ -1,6 +1,6 @@
 # Jake West content review
 
-These drafts follow your references and have been edited for review. Public automation is waiting for your approval.
+These are earlier edited style samples. The production writer is DeepSeek V4 Flash 0731 on Relace FP4, using the same references and separate verified book facts.
 
 ## Eight posts
 
@@ -56,4 +56,4 @@ It's about Ricky taking a garbage truck for a drive and collecting things that p
 
 GitHub publishes 6–8 queued posts across the US day, with at most one book promo per rolling 24 hours. Hermes checks for replies and relevant conversations every 20 minutes while the PC is awake, with up to five outside contributions per round and existing daily caps.
 
-The code is deployed with publication approval disabled. No test post or comment has been sent during this update.
+Activation follows the author's approved DeepSeek rollout. Current run status and verified links are recorded by GitHub and Hermes.
