@@ -1,4 +1,4 @@
-export function dayPlan(now, random = Math.random) {
+export function dayPlan(now, random = Math.random, promotionCount = 2) {
   const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year:'numeric', month:'2-digit', day:'2-digit' }).format(now);
   const count = 6 + Math.floor(random() * 3);
   const slots = [480 + Math.floor(random() * 30)];
@@ -6,7 +6,7 @@ export function dayPlan(now, random = Math.random) {
     const maximum=Math.min(120, 1319-slots.at(-1)-60*(count-slots.length-1));
     slots.push(slots.at(-1)+60+Math.floor(random()*(maximum-59)));
   }
-  return { date, slots, promotions: [2, count - 1], completed: [] };
+  return { date, slots, promotions: promotionCount === 1 ? [2] : [2, count - 1], completed: [] };
 }
 export function localMinute(now) {
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone:'America/New_York', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).format(now).split(':').map(Number);

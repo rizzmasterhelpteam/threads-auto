@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { MODEL, PROVIDER, validateBrand, validateDraft, eligibleReplies, buildRequest } from './core.mjs';
 import { dayPlan, localMinute, similar } from './strategy.mjs';
 import { needsTrendBatch, safeTrendTitles } from './trends.mjs';
+import { batchRequest, validateBatch, livePosts, queuedDue, FREE_MODEL, reference } from './queue.mjs';
 
 const live = process.argv.includes('--live');
 const offline = process.argv.includes('--offline');
@@ -22,7 +23,7 @@ catch (error) {
   state = { version: 1, posts: [], replies: [] };
 }
 if (state.version !== 1 || !Array.isArray(state.posts) || !Array.isArray(state.replies)) throw new Error('Invalid state file.');
-if (state.pending) throw new Error('An earlier publish has an uncertain outcome. Resolve pending state using README before continuing.');
+if (state.pending && !brand.useDraftQueue) throw new Error('An earlier publish has an uncertain outcome. Resolve pending state using README before continuing.');
 
 function git(...args) {
   return execFileSync('git', ['-C', dirname(statePath), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -107,11 +108,12 @@ let recentThreads = [];
 if (!offline) {
   user = await threads('me', { fields: 'id,username' });
   if (!user.id || !user.username) throw new Error('Threads did not return an account ID and username.');
+  if (brand.expectedUsername && user.username !== brand.expectedUsername) throw new Error('Unexpected Threads username.');
   if (process.env.THREADS_USER_ID && process.env.THREADS_USER_ID !== user.id) throw new Error('Threads token belongs to a different user.');
   if (state.userId && state.userId !== user.id) throw new Error('State belongs to a different Threads account.');
   state.userId = user.id;
   state.username = user.username;
-  recentThreads = await pages(`${user.id}/threads`, { fields: 'id,text,timestamp,is_reply', limit: String(brand.recentPostsToScan) }, 1);
+  recentThreads = await pages(`${user.id}/threads`, { fields: 'id,text,timestamp,is_reply,permalink', limit: String(brand.useDraftQueue ? 100 : brand.recentPostsToScan) }, 1);
 }
 const now = Date.now();
 const recentPosts = state.posts.filter(x => now - Date.parse(x.timestamp) < 86400000);
@@ -133,7 +135,7 @@ async function publish(text, targetId, publicComment = false) {
   if (!container.id) throw new Error('Threads did not return a container ID.');
   // Persist remotely BEFORE publishing. If a publish times out, later runs stop
   // instead of sending a duplicate. Container creation alone does not publish.
-  state.pending = { containerId: container.id, targetId: targetId || null, text, timestamp: new Date().toISOString() };
+  state.pending = { containerId: container.id, targetId: targetId || null, text, timestamp: new Date().toISOString(), style: selectedStyle, promotion: !targetId && isPromotion, book: selectedBook?.asin || null };
   await checkpoint();
   let ready = false;
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -145,7 +147,11 @@ async function publish(text, targetId, publicComment = false) {
   if (!ready) throw new Error('Container not ready. Resolve pending state.');
   const result = await threads(`${user.id}/threads_publish`, { creation_id: container.id }, 'POST');
   if (!result.id) throw new Error('Publish outcome uncertain. Resolve pending state.');
-  const entry = { id: result.id, text, timestamp: new Date().toISOString(), style: selectedStyle, promotion: !targetId && isPromotion, book: selectedBook?.asin || null, ...(targetId ? { targetId, publicComment } : {}) };
+  state.pending.publishedId = result.id;
+  await checkpoint();
+  const verified = await threads(result.id, { fields: 'id,text,permalink,timestamp' });
+  if (verified.text !== text || !verified.permalink) throw new Error('Published post verification incomplete; pending retained.');
+  const entry = { id: result.id, text, permalink: verified.permalink, timestamp: verified.timestamp || new Date().toISOString(), style: selectedStyle, promotion: !targetId && isPromotion, book: selectedBook?.asin || null, ...(targetId ? { targetId, publicComment } : {}) };
   (targetId ? state.replies : state.posts).push(entry);
   delete state.pending;
   // Keep recent data and a bounded deduplication history (about a month).
@@ -155,7 +161,8 @@ async function publish(text, targetId, publicComment = false) {
   console.log(`Published ${targetId ? 'reply' : 'post'}: ${result.id}`);
 }
 
-console.log(`Mode=${live ? 'LIVE' : 'PREVIEW'} model=${MODEL} provider=${PROVIDER}`);
+console.log(`Mode=${live ? 'LIVE' : 'PREVIEW'} model=${brand.useDraftQueue ? FREE_MODEL : MODEL} provider=${brand.useDraftQueue ? 'OpenRouter free route' : PROVIDER}`);
+if (brand.useDraftQueue && exactTest) throw new Error('Queued account uses reviewed drafts. Exact-test publishing is disabled.');
 if (exactTest) {
   if (!live || offline || !exactTest.trim() || [...exactTest].length > 500) throw new Error('Invalid exact test request');
   if (state.posts.some(p => p.text === exactTest)) throw new Error('This exact test was already published');
@@ -164,6 +171,135 @@ if (exactTest) {
   const published = await threads(post.id, { fields: 'id,permalink,text' });
   console.log(JSON.stringify({ username: user.username, userId: user.id, ...published }));
   process.exit(0);
+}
+if (brand.useDraftQueue) {
+  await runQueue();
+  process.exit(0);
+}
+
+async function runQueue() {
+  console.log(`Queue model=${FREE_MODEL}; GitHub owns posts; Hermes owns engagement.`);
+  if (!offline) console.log(`Read-only account check: @${user.username}; recent live posts=${recentThreads.filter(p => !p.is_reply).length}; pending browser draft matches=${recentThreads.filter(p => p.text === 'The coffee is cold again.').length}`);
+  if (process.argv.includes('--inspect')) {
+    console.log(JSON.stringify({ username: user?.username, userId: user?.id,
+      publicationApproved: brand.publicationApproved,
+      posts: recentThreads.filter(p => !p.is_reply).map(p => ({ id: p.id, timestamp: p.timestamp, permalink: p.permalink })),
+    }));
+    return;
+  }
+  if (live && !brand.publicationApproved) {
+    console.log('Content review is pending. Live publishing is disabled.');
+    return;
+  }
+  if (state.blocked) throw new Error('Account is blocked; review required.');
+  // A successful publish may have timed out before the final state commit.
+  if (state.pending) {
+    const pending = state.pending;
+    const matches = recentThreads.filter(p => !p.is_reply && p.text === pending.text &&
+      Date.parse(p.timestamp) >= Date.parse(pending.timestamp) - 60000);
+    if (matches.length !== 1) throw new Error('Uncertain publish cannot be reconciled uniquely. Pending retained; no resubmission.');
+    if (live) {
+      const found = matches[0];
+      if (!state.posts.some(p => p.id === found.id)) state.posts.push({ ...found, promotion: !!pending.promotion, book: pending.book || null, style: pending.style || 'recovered' });
+      for (const post of state.queue?.posts || []) if (post.text === pending.text) post.status = 'published';
+      delete state.pending;
+      await checkpoint();
+      console.log(`Recovered existing post: ${found.permalink}`);
+    }
+    return;
+  }
+  if (live) {
+    // Import manual/Hermes posts so caps include actions from before migration.
+    const visibleIds = new Set(recentThreads.map(p => p.id));
+    const oldestVisible = Math.min(...recentThreads.map(p => Date.parse(p.timestamp)));
+    for (const post of state.posts) {
+      if (!post.deletedAt && !visibleIds.has(post.id) &&
+          (recentThreads.length < 100 || Date.parse(post.timestamp) > oldestVisible)) {
+        post.deletedAt = new Date(now).toISOString();
+      }
+    }
+    for (const post of recentThreads.filter(p => !p.is_reply)) {
+      if (!state.posts.some(p => p.id === post.id)) state.posts.push({
+        ...post, promotion: brand.books.some(b => post.text?.includes(b.url) || post.text?.includes(b.asin)), source: 'live-sync',
+      });
+    }
+    await checkpoint();
+  }
+  const plan = dayPlan(new Date(now), Math.random, 1);
+  if (!state.queuePlan || state.queuePlan.date !== plan.date) {
+    state.queuePlan = plan;
+    state.queue = null;
+  }
+  if (!live || !state.queue) {
+    // Avoid generating during polling before the US posting window.
+    if (live && (localMinute(new Date(now)) < 480 || localMinute(new Date(now)) >= 1320)) return;
+    const count = live ? state.queuePlan.slots.length : 8;
+    const promotionAllowed = !live || !livePosts(state.posts, now).some(p => p.promotion);
+    const context = { ...brand, bookRotation: state.bookRotation || 0 };
+    const requestBody = batchRequest(context, count, [...state.posts, ...recentThreads], !live, promotionAllowed);
+    if (live && state.aiRetryAfter && now < state.aiRetryAfter) return;
+    let data;
+    state.aiCalls = (state.aiCalls || 0) + 1;
+    if (live) await checkpoint();
+    try {
+      data = await request('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json', 'X-Title': 'Threads batch queue' },
+        body: JSON.stringify(requestBody),
+      }, 'OpenRouter');
+    } catch (error) {
+      if (live) {
+        state.aiRetryAfter = now + (/429/.test(error.message) ? 3600000 : 1200000);
+        await checkpoint();
+      }
+      throw error;
+    }
+    let batch;
+    try {
+      const content = data.choices?.[0]?.message?.content;
+      if (typeof content !== 'string' || !content.trim()) throw new Error('Provider returned no draft text');
+      const parsed = JSON.parse(content.trim().replace(/^\x60\x60\x60(?:json)?\s*/, '').replace(/\s*\x60\x60\x60$/, ''));
+      batch = validateBatch(parsed, brand, count, [...state.posts, ...recentThreads], !live, promotionAllowed);
+    } catch (error) {
+      if (live) { state.aiRetryAfter = now + 3600000; await checkpoint(); }
+      throw new Error(`Batch validation failed: ${error.message}`);
+    }
+    console.log(`Batch generated with one AI request; input=${data.usage?.prompt_tokens ?? '?'} output=${data.usage?.completion_tokens ?? '?'} cost=${data.usage?.cost ?? '?'}`);
+    if (!live) {
+      await writeFile('preview.json', JSON.stringify({ ...batch, contexts: reference.reviewConversations, model: FREE_MODEL, reviewRequired: true }, null, 2) + '\n');
+      console.log('Review batch saved to preview.json.');
+      return;
+    }
+    state.queue = { date: plan.date, posts: batch.posts };
+    state.aiRetryAfter = null;
+    await checkpoint();
+  }
+  const slot = queuedDue(state, state.queuePlan, now);
+  if (slot < 0) { console.log('No post due; no AI request used.'); return; }
+  for (let i = 0; i < slot; i++) if (state.queue.posts[i].status === 'queued') state.queue.posts[i].status = 'missed';
+  const post = state.queue.posts[slot];
+  if (post.kind === 'promotion' && livePosts(state.posts, now).some(p => p.promotion)) {
+    post.status = 'skipped-promotion-cap';
+    await checkpoint();
+    return;
+  }
+  if ([...state.posts, ...recentThreads].some(p => normalizeText(p.text) === normalizeText(post.text))) {
+    post.status = 'skipped-existing';
+    await checkpoint();
+    return;
+  }
+  selectedStyle = post.kind;
+  isPromotion = post.kind === 'promotion';
+  selectedBook = brand.books.find(b => b.asin === post.bookAsin) || null;
+  await publish(post.text);
+  post.status = 'published';
+  if (isPromotion) state.bookRotation = (state.bookRotation || 0) + 1;
+  await checkpoint();
+  console.log(`Confirmed queued post: ${state.posts.at(-1).permalink}; no publishing AI call.`);
+}
+
+function normalizeText(text) {
+  return String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 const isRegularPost = x => !x.is_reply && x.text !== 'hi how is your day today';
 const newestPostTime = Math.max(0, ...state.posts.filter(isRegularPost).map(x => Date.parse(x.timestamp)),

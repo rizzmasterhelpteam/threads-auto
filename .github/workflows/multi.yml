@@ -13,7 +13,7 @@ on:
         description: Run mode (scheduled is for the hosted timer)
         type: choice
         default: preview
-        options: [preview, live, test, scheduled]
+        options: [preview, inspect, live, test, scheduled]
 permissions:
   contents: write
 jobs:
@@ -98,7 +98,13 @@ jobs:
           RUN_MODE: ${{ inputs.mode || 'live' }}
           EXACT_TEST_TEXT: ${{ inputs.mode == 'test' && 'hi how is your day today' || '' }}
         run: |
-          if [ "$RUN_MODE" = preview ]; then node src/bot.mjs; else node src/bot.mjs --live; fi
+          if [ "$RUN_MODE" = preview ]; then
+            node src/bot.mjs
+          elif [ "$RUN_MODE" = inspect ]; then
+            node src/bot.mjs --inspect
+          else
+            node src/bot.mjs --live
+          fi
       - uses: actions/upload-artifact@v4
         if: steps.gate.outputs.run == 'true' && inputs.mode == 'preview'
         with:
