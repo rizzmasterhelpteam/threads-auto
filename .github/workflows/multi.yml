@@ -1,7 +1,8 @@
 name: Threads accounts
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '11,26,41,56 8-21 * * *'
+      timezone: America/New_York
   workflow_dispatch:
     inputs:
       account:
@@ -10,7 +11,7 @@ on:
         required: true
         type: string
       mode:
-        description: Run mode (scheduled is for the hosted timer)
+        description: Run mode (scheduled honors the account enable flag)
         type: choice
         default: preview
         options: [preview, inspect, live, test, scheduled]

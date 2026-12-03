@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { batchRequest, validateBatch, livePosts, queuedDue, WRITER_MODEL } from '../src/queue.mjs';
+import { batchRequest, validateBatch, livePosts, queueAvailability, dueDrafts, WRITER_MODEL } from '../src/queue.mjs';
 import { dayPlan } from '../src/strategy.mjs';
 
 const brand = JSON.parse(readFileSync(new URL('../config/brand-2.json', import.meta.url)));
@@ -38,14 +38,24 @@ test('deleted duplicates and legacy deletion notes do not consume live slots', (
   }], now).length, 1);
 });
 
-test('missed slots select only the latest slot and spacing persists across restarts', () => {
-  const state = { posts: [], queue: { posts: [0, 1, 2].map(() => ({ status: 'queued' })) } };
-  assert.equal(queuedDue(state, { slots: [480, 600, 720] }, now), 2);
+test('late runs keep due drafts in order, including drafts marked missed by the old scheduler', () => {
+  const queue = { posts: ['missed', 'held-validation', 'queued', 'queued'].map((status, id) => ({ id, status })) };
+  assert.deepEqual(dueDrafts(queue, { slots: [480, 600, 720, 840] }, now).map(post => post.id), [0, 2]);
+  assert.equal(queue.posts[0].status, 'missed');
+});
+
+test('spacing, live caps, the New York window and pending state prevent publication', () => {
+  const state = { posts: [] };
+  assert.equal(queueAvailability(state, now), null);
   state.posts = [{ timestamp: new Date(now - 1800000).toISOString() }];
-  assert.equal(queuedDue(state, { slots: [480, 600, 720] }, now), -1);
+  assert.match(queueAvailability(state, now), /60 minutes/);
+  state.posts = Array.from({ length: 8 }, () => ({ timestamp: new Date(now - 7200000).toISOString() }));
+  assert.match(queueAvailability(state, now), /cap reached/);
   state.posts = [];
   state.pending = { text: 'Uncertain post' };
-  assert.equal(queuedDue(state, { slots: [480, 600, 720] }, now), -1);
+  assert.match(queueAvailability(state, now), /reconciliation/);
+  assert.match(queueAvailability({ posts: [] }, Date.parse('2026-12-02T12:59:00Z')), /posting window/);
+  assert.match(queueAvailability({ posts: [] }, Date.parse('2026-07-02T11:59:00Z')), /posting window/);
 });
 
 test('daily queue plan has at most one promotional slot', () => {

@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { MODEL, PROVIDER, validateBrand, validateDraft, eligibleReplies, buildRequest } from './core.mjs';
 import { dayPlan, localMinute, similar } from './strategy.mjs';
 import { needsTrendBatch, safeTrendTitles } from './trends.mjs';
-import { batchRequest, validateBatch, livePosts, queuedDue, WRITER_MODEL, reference } from './queue.mjs';
+import { batchRequest, validateBatch, livePosts, queueAvailability, dueDrafts, WRITER_MODEL, reference } from './queue.mjs';
 import { callWriter, checkBookDraft, WRITER_PROVIDER } from './writer.mjs';
 
 const live = process.argv.includes('--live');
@@ -174,7 +174,12 @@ if (exactTest) {
   process.exit(0);
 }
 if (brand.useDraftQueue) {
-  await runQueue();
+  try {
+    await runQueue();
+  } catch (error) {
+    console.error(`Queue run failed: ${error.message}`);
+    process.exit(1);
+  }
   process.exit(0);
 }
 
@@ -231,7 +236,7 @@ async function runQueue() {
     state.queuePlan = plan;
     state.queue = null;
   }
-  if (state.queue && state.queue.model !== WRITER_MODEL) state.queue = null;
+  if (state.queue && (state.queue.model !== WRITER_MODEL || state.queue.provider !== WRITER_PROVIDER)) state.queue = null;
   const onUsage = async event => {
     if (event.attempt) state.aiCalls = (state.aiCalls || 0) + 1;
     else {
@@ -240,18 +245,20 @@ async function runQueue() {
     }
     if (live) await checkpoint();
   };
-  if (live && livePosts(state.posts, now).length >= 8) {
-    console.log('Live-post cap reached; no AI request used.');
+  const waiting = live && queueAvailability(state, now);
+  if (waiting) {
+    console.log(`No post published: ${waiting}. No writer call used.`);
     return;
   }
   if (!live || !state.queue) {
-    // Avoid generating during polling before the US posting window.
-    if (live && (localMinute(new Date(now)) < 480 || localMinute(new Date(now)) >= 1320)) return;
     const count = live ? state.queuePlan.slots.length : 8;
     const promotionAllowed = !live || !livePosts(state.posts, now).some(p => p.promotion);
     const context = { ...brand, bookRotation: state.bookRotation || 0 };
     const requestBody = batchRequest(context, count, [...state.posts, ...recentThreads], !live, promotionAllowed);
-    if (live && state.aiRetryAfter && now < state.aiRetryAfter) return;
+    if (live && state.aiRetryAfter && now < state.aiRetryAfter) {
+      console.log(`No post published: writer backoff until ${new Date(state.aiRetryAfter).toISOString()}.`);
+      return;
+    }
     let batch;
     try {
       const parsed = await callWriter(requestBody.messages, { onUsage });
@@ -270,48 +277,71 @@ async function runQueue() {
     state.aiRetryAfter = null;
     await checkpoint();
   }
-  const slot = queuedDue(state, state.queuePlan, now);
-  if (slot < 0) { console.log('No post due; no AI request used.'); return; }
-  for (let i = 0; i < slot; i++) if (state.queue.posts[i].status === 'queued') state.queue.posts[i].status = 'missed';
-  const post = state.queue.posts[slot];
-  if (post.kind === 'promotion' && livePosts(state.posts, now).some(p => p.promotion)) {
-    post.status = 'skipped-promotion-cap';
-    await checkpoint();
-    return;
-  }
-  if ([...state.posts, ...recentThreads].some(p => normalizeText(p.text) === normalizeText(post.text))) {
-    post.status = 'skipped-existing';
-    await checkpoint();
-    return;
-  }
-  selectedStyle = post.kind;
-  isPromotion = post.kind === 'promotion';
-  selectedBook = brand.books.find(b => b.asin === post.bookAsin) || null;
-  if (isPromotion && post.bookCheck !== 'passed') {
-    if (state.aiRetryAfter && now < state.aiRetryAfter) return;
-    let checked;
-    try { checked = await checkBookDraft(post.text, selectedBook, { allowLink: true, onUsage }); }
-    catch (error) {
-      state.aiRetryAfter = now + (error.retryAfterMs || 3600000);
+  const existing = new Set([...state.posts, ...recentThreads].map(p => normalizeText(p.text)));
+  let factCheckError;
+  for (const post of dueDrafts(state.queue, state.queuePlan, now)) {
+    if (post.kind === 'promotion' && livePosts(state.posts, now).some(p => p.promotion)) {
+      post.status = 'skipped-promotion-cap';
       await checkpoint();
-      throw error;
+      console.log(`Draft ${post.id} skipped: rolling 24-hour promotion cap.`);
+      continue;
     }
-    if (!checked.factChecked) {
-      post.status = 'held-fact-check';
-      post.issues = checked.issues;
+    selectedStyle = post.kind;
+    isPromotion = post.kind === 'promotion';
+    selectedBook = brand.books.find(b => b.asin === post.bookAsin) || null;
+    if (isPromotion && post.bookCheck !== 'passed') {
+      if (state.aiRetryAfter && now < state.aiRetryAfter) {
+        console.log(`Draft ${post.id} deferred: writer backoff prevents fact-checking.`);
+        continue;
+      }
+      let checked;
+      try {
+        checked = await checkBookDraft(post.text, selectedBook, { allowLink: true, onUsage });
+      } catch (error) {
+        factCheckError = error;
+        state.aiRetryAfter = now + (error.retryAfterMs || 3600000);
+        await checkpoint();
+        console.log(`Draft ${post.id} deferred: ${error.message}`);
+        continue;
+      }
+      try {
+        if (checked.factChecked) {
+          post.text = validateDraft({ action: 'publish', text: checked.text }, 'post', brand);
+          post.bookCheck = 'passed';
+        } else {
+          post.status = 'held-fact-check';
+          post.issues = checked.issues;
+        }
+      } catch (error) {
+        post.status = 'held-fact-check';
+        post.issues = [error.message];
+      }
       await checkpoint();
-      console.log('Book draft held after correction and recheck.');
+      if (post.status === 'held-fact-check') {
+        console.log(`Draft ${post.id} held after the book fact check.`);
+        continue;
+      }
+    }
+    if (existing.has(normalizeText(post.text))) {
+      post.status = 'skipped-existing';
+      await checkpoint();
+      console.log(`Draft ${post.id} skipped: already in publishing history.`);
+      continue;
+    }
+    const unavailable = queueAvailability(state, Date.now());
+    if (unavailable) {
+      console.log(`No post published: ${unavailable}.`);
       return;
     }
-    post.text = validateDraft({ action: 'publish', text: checked.text }, 'post', brand);
-    post.bookCheck = 'passed';
+    await publish(post.text);
+    post.status = 'published';
+    if (isPromotion) state.bookRotation = (state.bookRotation || 0) + 1;
     await checkpoint();
+    console.log(`Confirmed queued post: ${state.posts.at(-1).permalink}`);
+    return;
   }
-  await publish(post.text);
-  post.status = 'published';
-  if (isPromotion) state.bookRotation = (state.bookRotation || 0) + 1;
-  await checkpoint();
-  console.log(`Confirmed queued post: ${state.posts.at(-1).permalink}; no publishing AI call.`);
+  if (factCheckError) throw factCheckError;
+  console.log('No post published: no eligible draft is due.');
 }
 
 function normalizeText(text) {

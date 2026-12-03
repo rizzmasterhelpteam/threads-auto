@@ -17,15 +17,21 @@ const drafts = [
   'Meet Milo in Oh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK',
 ];
 
-function run(directory, scenario, recoveredText = '') {
+function run(directory, scenario, recoveredText = '', clock = '2026-12-02T18:00:00Z', previous = []) {
+  const accountPosts = [...previous];
+  if (recoveredText) accountPosts.push({
+    id: 'prior', text: recoveredText, timestamp: '2026-12-02T18:00:00Z',
+    is_reply: false, permalink: 'https://www.threads.com/@jake_west_real/post/prior',
+  });
   const script = `
     import {writeSync} from 'node:fs';
     const NativeDate = Date;
     globalThis.Date = class extends NativeDate {
-      constructor(...args) { super(...(args.length ? args : ['2026-12-02T18:00:00Z'])); }
-      static now() { return NativeDate.parse('2026-12-02T18:00:00Z'); }
+      constructor(...args) { super(...(args.length ? args : [${JSON.stringify(clock)}])); }
+      static now() { return NativeDate.parse(${JSON.stringify(clock)}); }
     };
     Math.random = () => 0.5;
+    let createdText;
     globalThis.fetch = async (url, options = {}) => {
       url = String(url);
       let data;
@@ -37,20 +43,20 @@ function run(directory, scenario, recoveredText = '') {
           text,bookAsin:i===6?'B0HQT9JHYK':null
         })),replies:[]})}}],usage:{cost:0} };
       } else if (url.includes('/me?')) data = {id:'40439408935706092',username:'jake_west_real'};
-      else if (url.includes('/40439408935706092/threads?')) data = {data:${JSON.stringify(recoveredText ? [{
-        id:'published',text:recoveredText,timestamp:'2026-12-02T18:00:00Z',
-        is_reply:false,permalink:'https://www.threads.com/@jake_west_real/post/verified',
-      }] : [])}};
+      else if (url.includes('/40439408935706092/threads?')) data = {data:${JSON.stringify(accountPosts)}};
       else if (url.includes('/threads_publish')) {
         writeSync(1, 'PUBLISH_CALL\\n');
         if (${JSON.stringify(scenario)} === 'timeout') throw new Error('Response lost after write');
         data = {id:'published'};
       } else if (url.includes('/published?')) data = {
-        id:'published',text:${JSON.stringify(drafts[3])},permalink:'https://www.threads.com/@jake_west_real/post/verified',
-        timestamp:'2026-12-02T18:00:00Z'
+        id:'published',text:createdText,permalink:'https://www.threads.com/@jake_west_real/post/verified',
+        timestamp:${JSON.stringify(clock)}
       };
       else if (url.includes('/container?')) data = {status:'FINISHED'};
-      else data = {id:'container'};
+      else {
+        createdText = options.body.get('text');
+        data = {id:'container'};
+      }
       return Response.json(data);
     };
     process.argv.push('--live');
@@ -81,12 +87,45 @@ test('real publishing entry point uses one batch call and restart uses no extra 
     assert.equal((result.stdout.match(/PUBLISH_CALL/g)||[]).length,1);
     const state = JSON.parse(readFileSync(join(directory,'state.json')));
     assert.equal(state.queue.posts.filter(p=>p.status==='published').length,1);
+    assert.equal(state.queue.posts[0].status, 'published');
+    assert.ok(state.queue.posts.slice(1).every(p => p.status === 'queued'));
     assert.equal(state.posts[0].permalink,'https://www.threads.com/@jake_west_real/post/verified');
     const restart=run(directory,'success',state.posts[0].text);
     assert.equal(restart.status,0,restart.stderr);
     assert.ok(!restart.stdout.includes('MODEL_CALL'));
     assert.ok(!restart.stdout.includes('PUBLISH_CALL'));
   } finally { rmSync(directory,{recursive:true}); }
+});
+
+test('a late run skips a duplicate and capped promotion, then publishes one saved draft', () => {
+  const directory = setup();
+  try {
+    const statePath = join(directory, 'state.json');
+    writeFileSync(statePath, JSON.stringify({
+      version: 1, posts: [], replies: [],
+      queuePlan: { date: '2026-12-02', slots: [480, 550, 630, 755] },
+      queue: {
+        date: '2026-12-02', model: 'deepseek/deepseek-v4-flash-0731', provider: 'relace/fp4',
+        posts: [
+          { id: 0, kind: 'everyday', status: 'missed', text: drafts[0] },
+          { id: 1, kind: 'promotion', status: 'queued', text: drafts[6], bookAsin: 'B0HQT9JHYK' },
+          { id: 2, kind: 'reading', status: 'queued', text: drafts[4] },
+          { id: 3, kind: 'everyday', status: 'queued', text: drafts[1] },
+        ],
+      },
+    }));
+    const result = run(directory, 'success', drafts[0], '2026-12-02T19:30:00Z', [{
+      id: 'earlier-promotion', text: drafts[6], timestamp: '2026-12-02T17:00:00Z', is_reply: false,
+    }]);
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+    assert.equal((result.stdout.match(/PUBLISH_CALL/g) || []).length, 1);
+    assert.ok(!result.stdout.includes('MODEL_CALL'));
+    const state = JSON.parse(readFileSync(statePath));
+    assert.deepEqual(state.queue.posts.map(p => p.status), ['skipped-existing', 'skipped-promotion-cap', 'published', 'queued']);
+    assert.equal(state.posts.at(-1).text, drafts[4]);
+  } finally {
+    rmSync(directory, { recursive: true });
+  }
 });
 
 test('uncertain publish is recovered by reading the live post without submitting again', () => {

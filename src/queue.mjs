@@ -76,13 +76,18 @@ export function livePosts(posts, now) {
     now - Date.parse(p.timestamp) >= 0 && now - Date.parse(p.timestamp) < 86400000);
 }
 
-export function queuedDue(state, plan, now) {
+export function queueAvailability(state, now) {
   const minute = localMinute(new Date(now));
-  if (minute < 480 || minute >= 1320 || state.pending || state.blocked) return -1;
+  if (minute < 480 || minute >= 1320) return 'outside the New York posting window';
+  if (state.pending || state.blocked) return 'account paused for reconciliation';
   const posts = livePosts(state.posts, now);
-  if (posts.length >= 8 || posts.some(p => now - Date.parse(p.timestamp) < 3600000)) return -1;
-  const due = plan.slots.map((slot, i) => ({ slot, i })).filter(({ slot, i }) =>
-    slot <= minute && state.queue.posts[i]?.status === 'queued');
-  // Only use the latest due slot. Never drain missed slots in a burst.
-  return due.at(-1)?.i ?? -1;
+  if (posts.length >= 8) return 'rolling 24-hour live-post cap reached';
+  if (posts.some(p => now - Date.parse(p.timestamp) < 3600000)) return 'less than 60 minutes since the last live post';
+  return null;
+}
+
+export function dueDrafts(queue, plan, now) {
+  const minute = localMinute(new Date(now));
+  return queue.posts.filter((post, i) =>
+    plan.slots[i] <= minute && ['queued', 'missed'].includes(post.status));
 }
