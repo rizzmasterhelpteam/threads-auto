@@ -121,7 +121,7 @@ test('a late run skips a duplicate and capped promotion, then publishes one save
     assert.equal((result.stdout.match(/PUBLISH_CALL/g) || []).length, 1);
     assert.ok(!result.stdout.includes('MODEL_CALL'));
     const state = JSON.parse(readFileSync(statePath));
-    assert.deepEqual(state.queue.posts.map(p => p.status), ['skipped-existing', 'skipped-promotion-cap', 'published', 'queued']);
+    assert.deepEqual(state.queue.posts.map(p => p.status), ['skipped-existing', 'queued', 'published', 'queued']);
     assert.equal(state.posts.at(-1).text, drafts[4]);
   } finally {
     rmSync(directory, { recursive: true });

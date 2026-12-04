@@ -1,8 +1,7 @@
 name: Threads accounts
 on:
   schedule:
-    - cron: '11,26,41,56 8-21 * * *'
-      timezone: America/New_York
+    - cron: '11,26,41,56 * * * *'
   workflow_dispatch:
     inputs:
       account:

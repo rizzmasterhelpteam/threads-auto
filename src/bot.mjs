@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { MODEL, PROVIDER, validateBrand, validateDraft, eligibleReplies, buildRequest } from './core.mjs';
 import { dayPlan, localMinute, similar } from './strategy.mjs';
 import { needsTrendBatch, safeTrendTitles } from './trends.mjs';
-import { batchRequest, validateBatch, livePosts, queueAvailability, dueDrafts, WRITER_MODEL, reference } from './queue.mjs';
+import { batchRequest, validateBatch, livePosts, queueAvailability, dueDrafts, prepareQueue, scheduleNextPost, istDate, successfulToday, WRITER_MODEL, reference } from './queue.mjs';
 import { callWriter, checkBookDraft, WRITER_PROVIDER } from './writer.mjs';
 
 const live = process.argv.includes('--live');
@@ -154,6 +154,7 @@ async function publish(text, targetId, publicComment = false) {
   if (verified.text !== text || !verified.permalink) throw new Error('Published post verification incomplete; pending retained.');
   const entry = { id: result.id, text, permalink: verified.permalink, timestamp: verified.timestamp || new Date().toISOString(), style: selectedStyle, promotion: !targetId && isPromotion, book: selectedBook?.asin || null, ...(targetId ? { targetId, publicComment } : {}) };
   (targetId ? state.replies : state.posts).push(entry);
+  if (brand.useDraftQueue && !targetId) scheduleNextPost(state);
   delete state.pending;
   // Keep recent data and a bounded deduplication history (about a month).
   state.posts = state.posts.slice(-3000);
@@ -209,6 +210,7 @@ async function runQueue() {
       if (!state.posts.some(p => p.id === found.id)) state.posts.push({ ...found, promotion: !!pending.promotion, book: pending.book || null, style: pending.style || 'recovered' });
       for (const post of state.queue?.posts || []) if (post.text === pending.text) post.status = 'published';
       delete state.pending;
+      scheduleNextPost(state);
       await checkpoint();
       console.log(`Recovered existing post: ${found.permalink}`);
     }
@@ -231,11 +233,9 @@ async function runQueue() {
     }
     await checkpoint();
   }
-  const plan = dayPlan(new Date(now), Math.random, 1);
-  if (!state.queuePlan || state.queuePlan.date !== plan.date) {
-    state.queuePlan = plan;
-    state.queue = null;
-  }
+  prepareQueue(state, now);
+  if (live) await checkpoint();
+  console.log(`Successful posts: IST today=${successfulToday(state.posts, now).length}/${state.dailyPlan.target}; rolling 24h=${livePosts(state.posts, now).length}/8; next eligible=${new Date(state.nextPostAt).toISOString()}.`);
   if (state.queue && (state.queue.model !== WRITER_MODEL || state.queue.provider !== WRITER_PROVIDER)) state.queue = null;
   const onUsage = async event => {
     if (event.attempt) state.aiCalls = (state.aiCalls || 0) + 1;
@@ -250,9 +250,11 @@ async function runQueue() {
     console.log(`No post published: ${waiting}. No writer call used.`);
     return;
   }
-  if (!live || !state.queue) {
-    const count = live ? state.queuePlan.slots.length : 8;
-    const promotionAllowed = !live || !livePosts(state.posts, now).some(p => p.promotion);
+  const eligible = state.queue?.posts.filter(post => post.status === 'queued') || [];
+  const available = eligible.filter(post => post.kind !== 'promotion' || !livePosts(state.posts, now).some(p => p.promotion));
+  if (!live || !available.length) {
+    const count = live ? state.dailyPlan.target : 8;
+    const promotionAllowed = !live || (!livePosts(state.posts, now).some(p => p.promotion) && !eligible.some(post => post.kind === 'promotion'));
     const context = { ...brand, bookRotation: state.bookRotation || 0 };
     const requestBody = batchRequest(context, count, [...state.posts, ...recentThreads], !live, promotionAllowed);
     if (live && state.aiRetryAfter && now < state.aiRetryAfter) {
@@ -273,7 +275,8 @@ async function runQueue() {
       console.log('Review batch saved to preview.json.');
       return;
     }
-    state.queue = { date: plan.date, model: WRITER_MODEL, provider: WRITER_PROVIDER, posts: batch.posts };
+    state.queue = { date: istDate(now), model: WRITER_MODEL, provider: WRITER_PROVIDER,
+      posts: [...eligible, ...batch.posts.map(post => ({ ...post, id: `${now}-${post.id}`, createdAt: new Date(now).toISOString() }))] };
     state.aiRetryAfter = null;
     await checkpoint();
   }
@@ -281,9 +284,7 @@ async function runQueue() {
   let factCheckError;
   for (const post of dueDrafts(state.queue, state.queuePlan, now)) {
     if (post.kind === 'promotion' && livePosts(state.posts, now).some(p => p.promotion)) {
-      post.status = 'skipped-promotion-cap';
-      await checkpoint();
-      console.log(`Draft ${post.id} skipped: rolling 24-hour promotion cap.`);
+      console.log(`Draft ${post.id} deferred: rolling 24-hour promotion cap.`);
       continue;
     }
     selectedStyle = post.kind;

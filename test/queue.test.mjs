@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { batchRequest, validateBatch, livePosts, queueAvailability, dueDrafts, WRITER_MODEL } from '../src/queue.mjs';
+import { batchRequest, validateBatch, livePosts, queueAvailability, dueDrafts, prepareQueue, scheduleNextPost, WRITER_MODEL } from '../src/queue.mjs';
 import { dayPlan } from '../src/strategy.mjs';
 
 const brand = JSON.parse(readFileSync(new URL('../config/brand-2.json', import.meta.url)));
@@ -39,12 +39,13 @@ test('deleted duplicates and legacy deletion notes do not consume live slots', (
 });
 
 test('late runs keep due drafts in order, including drafts marked missed by the old scheduler', () => {
-  const queue = { posts: ['missed', 'held-validation', 'queued', 'queued'].map((status, id) => ({ id, status })) };
-  assert.deepEqual(dueDrafts(queue, { slots: [480, 600, 720, 840] }, now).map(post => post.id), [0, 2]);
-  assert.equal(queue.posts[0].status, 'missed');
+  const state = { posts: [], queue: { date: '2026-12-01', posts: ['missed', 'held-validation', 'queued', 'queued'].map((status, id) => ({ id, status, text: 'An evergreen thought' })) } };
+  prepareQueue(state, now);
+  assert.deepEqual(dueDrafts(state.queue).map(post => post.id), [0, 2, 3]);
+  assert.equal(state.queue.posts[0].status, 'queued');
 });
 
-test('spacing, live caps, the New York window and pending state prevent publication', () => {
+test('spacing, live caps and pending state prevent publication at any hour', () => {
   const state = { posts: [] };
   assert.equal(queueAvailability(state, now), null);
   state.posts = [{ timestamp: new Date(now - 1800000).toISOString() }];
@@ -54,8 +55,36 @@ test('spacing, live caps, the New York window and pending state prevent publicat
   state.posts = [];
   state.pending = { text: 'Uncertain post' };
   assert.match(queueAvailability(state, now), /reconciliation/);
-  assert.match(queueAvailability({ posts: [] }, Date.parse('2026-12-02T12:59:00Z')), /posting window/);
-  assert.match(queueAvailability({ posts: [] }, Date.parse('2026-07-02T11:59:00Z')), /posting window/);
+  assert.equal(queueAvailability({ posts: [] }, Date.parse('2026-12-02T12:59:00Z')), null);
+  assert.equal(queueAvailability({ posts: [] }, Date.parse('2026-07-02T11:59:00Z')), null);
+});
+
+test('IST midnight retains drafts and resets only the successful daily target', () => {
+  const midnight = Date.parse('2026-12-02T18:30:00Z');
+  const state = { posts: [{timestamp: new Date(midnight - 600000).toISOString()}],
+    queue: {date:'2026-12-02',posts:[{status:'queued',text:'A timeless joke'},{status:'queued',text:'Tonight is the night'}]} };
+  prepareQueue(state, midnight - 1000, () => 0.5);
+  const due = state.nextPostAt;
+  prepareQueue(state, midnight, () => 0);
+  assert.equal(state.dailyPlan.date, '2026-12-03');
+  assert.equal(state.dailyPlan.target, 6);
+  assert.equal(state.nextPostAt, due);
+  assert.deepEqual(state.queue.posts.map(post => post.status), ['queued','retired-time-sensitive']);
+  assert.match(queueAvailability(state, midnight), /60 minutes/);
+  state.posts = [];
+  assert.equal(queueAvailability({...state,nextPostAt:0},midnight),null);
+});
+
+test('the randomized post delay persists until a new successful publication', () => {
+  const state = {posts:[{timestamp:new Date(now).toISOString()}]};
+  scheduleNextPost(state, () => 0.5);
+  assert.equal(state.nextPostAt,now+90*60000);
+  prepareQueue(state,now+65*60000,()=>0);
+  assert.equal(state.nextPostAt,now+90*60000);
+  assert.match(queueAvailability(state,now+65*60000),/next post due/);
+  state.posts.push({timestamp:new Date(now+95*60000).toISOString()});
+  prepareQueue(state,now+96*60000,()=>0);
+  assert.equal(state.nextPostAt,now+155*60000);
 });
 
 test('daily queue plan has at most one promotional slot', () => {

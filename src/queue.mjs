@@ -1,5 +1,5 @@
 import { normalize, validateDraft } from './core.mjs';
-import { similar, localMinute } from './strategy.mjs';
+import { similar } from './strategy.mjs';
 
 import { writerRequest, publicBook, reference, WRITER_MODEL } from './writer.mjs';
 export { reference, WRITER_MODEL };
@@ -77,17 +77,48 @@ export function livePosts(posts, now) {
 }
 
 export function queueAvailability(state, now) {
-  const minute = localMinute(new Date(now));
-  if (minute < 480 || minute >= 1320) return 'outside the New York posting window';
   if (state.pending || state.blocked) return 'account paused for reconciliation';
   const posts = livePosts(state.posts, now);
   if (posts.length >= 8) return 'rolling 24-hour live-post cap reached';
   if (posts.some(p => now - Date.parse(p.timestamp) < 3600000)) return 'less than 60 minutes since the last live post';
+  if (now < state.nextPostAt) return `next post due at ${new Date(state.nextPostAt).toISOString()}`;
+  if (state.dailyPlan && successfulToday(state.posts, now).length >= state.dailyPlan.target) return 'IST daily successful-post target reached';
   return null;
 }
 
-export function dueDrafts(queue, plan, now) {
-  const minute = localMinute(new Date(now));
-  return queue.posts.filter((post, i) =>
-    plan.slots[i] <= minute && ['queued', 'missed'].includes(post.status));
+export function istDate(now) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now));
+}
+
+export function successfulToday(posts, now) {
+  return posts.filter(post => !post.deletedAt && !post.deleted_at && Date.parse(post.timestamp) <= now &&
+    istDate(Date.parse(post.timestamp)) === istDate(now));
+}
+
+export function scheduleNextPost(state, random = Math.random) {
+  const latest = Math.max(0, ...state.posts.filter(post => !post.deletedAt && !post.deleted_at).map(post => Date.parse(post.timestamp)));
+  state.postDelayMinutes = 60 + Math.floor(random() * 61);
+  state.nextPostAt = latest + state.postDelayMinutes * 60000;
+  state.lastScheduledPostAt = latest;
+}
+
+export function prepareQueue(state, now, random = Math.random) {
+  if (state.dailyPlan?.date !== istDate(now)) {
+    state.dailyPlan = { date: istDate(now), target: 6 + Math.floor(random() * 3) };
+  }
+  const latest = Math.max(0, ...state.posts.filter(post => !post.deletedAt && !post.deleted_at).map(post => Date.parse(post.timestamp)));
+  if (!Number.isFinite(state.nextPostAt) || latest !== state.lastScheduledPostAt) scheduleNextPost(state, random);
+  for (const post of state.queue?.posts || []) {
+    post.draftDate ||= state.queue.date;
+    if (['missed', 'skipped-promotion-cap'].includes(post.status)) post.status = 'queued';
+    // Old batches are evergreen. Time-sensitive language needs a fresh draft on a later day.
+    if (post.status === 'queued' && post.draftDate !== istDate(now) &&
+        /\b(?:today|tonight|tomorrow|yesterday|this (?:morning|afternoon|evening|weekend))\b/i.test(post.text)) {
+      post.status = 'retired-time-sensitive';
+    }
+  }
+}
+
+export function dueDrafts(queue) {
+  return queue.posts.filter(post => post.status === 'queued');
 }
