@@ -74,6 +74,15 @@
       "style": "everyday",
       "promotion": false,
       "book": null
+    },
+    {
+      "id": "17993630892083991",
+      "text": "I have a love-hate relationship with the snooze button. I love it for nine minutes, then hate it for the rest of the day.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DghTnJNlT8R",
+      "timestamp": "2026-12-04T08:45:41+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null
     }
   ],
   "replies": [],
@@ -196,17 +205,7 @@
     "date": "2026-12-04",
     "target": 8
   },
-  "postDelayMinutes": 69,
-  "nextPostAt": 1796239752000,
-  "lastScheduledPostAt": 1796235612000,
-  "pending": {
-    "containerId": "17873741193663409",
-    "targetId": null,
-    "text": "I have a love-hate relationship with the snooze button. I love it for nine minutes, then hate it for the rest of the day.",
-    "timestamp": "2026-12-04T08:45:39.500Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "publishedId": "17993630892083991"
-  }
+  "postDelayMinutes": 101,
+  "nextPostAt": 1796380001000,
+  "lastScheduledPostAt": 1796373941000
 }
