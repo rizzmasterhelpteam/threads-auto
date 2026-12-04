@@ -198,5 +198,14 @@
   },
   "postDelayMinutes": 69,
   "nextPostAt": 1796239752000,
-  "lastScheduledPostAt": 1796235612000
+  "lastScheduledPostAt": 1796235612000,
+  "pending": {
+    "containerId": "17873741193663409",
+    "targetId": null,
+    "text": "I have a love-hate relationship with the snooze button. I love it for nine minutes, then hate it for the rest of the day.",
+    "timestamp": "2026-12-04T08:45:39.500Z",
+    "style": "everyday",
+    "promotion": false,
+    "book": null
+  }
 }
