@@ -83,6 +83,15 @@
       "style": "everyday",
       "promotion": false,
       "book": null
+    },
+    {
+      "id": "17917474677288476",
+      "text": "I'm on the last chip. Do I eat it and enjoy it, or save it for later like a responsible adult? This is the real struggle.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DgiPibkmNhP",
+      "timestamp": "2026-12-04T17:29:20+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null
     }
   ],
   "replies": [],
@@ -205,17 +214,7 @@
     "date": "2026-12-04",
     "target": 8
   },
-  "postDelayMinutes": 101,
-  "nextPostAt": 1796380001000,
-  "lastScheduledPostAt": 1796373941000,
-  "pending": {
-    "containerId": "17873825946663409",
-    "targetId": null,
-    "text": "I'm on the last chip. Do I eat it and enjoy it, or save it for later like a responsible adult? This is the real struggle.",
-    "timestamp": "2026-12-04T17:29:18.147Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "publishedId": "17917474677288476"
-  }
+  "postDelayMinutes": 67,
+  "nextPostAt": 1796409380000,
+  "lastScheduledPostAt": 1796405360000
 }
