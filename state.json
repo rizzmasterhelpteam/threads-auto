@@ -101,6 +101,15 @@
       "style": "author",
       "promotion": false,
       "book": null
+    },
+    {
+      "id": "18420272173081252",
+      "text": "I keep a sticky note on my laptop that says 'remember to check the sticky note.' It's just an infinite loop of me trusting future me to be more competent.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DgjxZ3DlZgv",
+      "timestamp": "2026-12-05T07:44:29+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null
     }
   ],
   "replies": [],
@@ -250,17 +259,7 @@
     "date": "2026-12-05",
     "target": 8
   },
-  "postDelayMinutes": 107,
-  "nextPostAt": 1796435857000,
-  "lastScheduledPostAt": 1796429437000,
-  "pending": {
-    "containerId": "17873929644663409",
-    "targetId": null,
-    "text": "I keep a sticky note on my laptop that says 'remember to check the sticky note.' It's just an infinite loop of me trusting future me to be more competent.",
-    "timestamp": "2026-12-05T07:44:27.492Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "publishedId": "18420272173081252"
-  }
+  "postDelayMinutes": 63,
+  "nextPostAt": 1796460449000,
+  "lastScheduledPostAt": 1796456669000
 }
