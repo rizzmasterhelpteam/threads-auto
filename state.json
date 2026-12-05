@@ -252,5 +252,14 @@
   },
   "postDelayMinutes": 107,
   "nextPostAt": 1796435857000,
-  "lastScheduledPostAt": 1796429437000
+  "lastScheduledPostAt": 1796429437000,
+  "pending": {
+    "containerId": "17873929644663409",
+    "targetId": null,
+    "text": "I keep a sticky note on my laptop that says 'remember to check the sticky note.' It's just an infinite loop of me trusting future me to be more competent.",
+    "timestamp": "2026-12-05T07:44:27.492Z",
+    "style": "everyday",
+    "promotion": false,
+    "book": null
+  }
 }
