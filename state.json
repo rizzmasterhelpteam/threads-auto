@@ -172,7 +172,8 @@
         "text": "I keep a sticky note on my laptop that says 'remember to check the sticky note.' It's just an infinite loop of me trusting future me to be more competent.",
         "bookAsin": null,
         "status": "published",
-        "createdAt": "2026-12-05T07:44:06.176Z"
+        "createdAt": "2026-12-05T07:44:06.176Z",
+        "draftDate": "2026-12-05"
       },
       {
         "id": "1796456646176-1",
@@ -180,7 +181,8 @@
         "text": "People say 'just one more episode' like it's a decision and not the beginning of a three-hour trance.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-05T07:44:06.176Z"
+        "createdAt": "2026-12-05T07:44:06.176Z",
+        "draftDate": "2026-12-05"
       },
       {
         "id": "1796456646176-2",
@@ -188,7 +190,8 @@
         "text": "There's a special kind of joy when a kid catches the joke in a picture book before you do. They hold up the page like 'look, I found the funny part' and now it's their favorite story forever.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-05T07:44:06.176Z"
+        "createdAt": "2026-12-05T07:44:06.176Z",
+        "draftDate": "2026-12-05"
       },
       {
         "id": "1796456646176-3",
@@ -196,7 +199,8 @@
         "text": "Why is 'I'll do it in five minutes' the most dangerous sentence a person can say? Five minutes later, the couch has absorbed all my ambition.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-05T07:44:06.176Z"
+        "createdAt": "2026-12-05T07:44:06.176Z",
+        "draftDate": "2026-12-05"
       },
       {
         "id": "1796456646176-4",
@@ -204,7 +208,8 @@
         "text": "Writing for kids is the best editing course I never took. Every sentence gets tested by a ruthless critic who has no patience for adjectives when there's a page to turn.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-05T07:44:06.176Z"
+        "createdAt": "2026-12-05T07:44:06.176Z",
+        "draftDate": "2026-12-05"
       },
       {
         "id": "1796456646176-5",
@@ -212,7 +217,8 @@
         "text": "Some entertainers follow a script. Milo the moose prefers stand-up comedy and a complete lack of coordination.\n\nOh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
         "status": "queued",
-        "createdAt": "2026-12-05T07:44:06.176Z"
+        "createdAt": "2026-12-05T07:44:06.176Z",
+        "draftDate": "2026-12-05"
       },
       {
         "id": "1796456646176-6",
@@ -223,7 +229,8 @@
         "issues": [
           "Dash separator rejected; use ordinary punctuation."
         ],
-        "createdAt": "2026-12-05T07:44:06.176Z"
+        "createdAt": "2026-12-05T07:44:06.176Z",
+        "draftDate": "2026-12-05"
       },
       {
         "id": "1796456646176-7",
@@ -231,7 +238,8 @@
         "text": "What's a book you loved as a kid that you still think about today, and why does it stick with you?",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-05T07:44:06.176Z"
+        "createdAt": "2026-12-05T07:44:06.176Z",
+        "draftDate": "2026-12-05"
       }
     ]
   },
