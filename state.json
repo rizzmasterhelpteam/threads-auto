@@ -246,7 +246,7 @@
         "kind": "question",
         "text": "What's a book you loved as a kid that you still think about today, and why does it stick with you?",
         "bookAsin": null,
-        "status": "queued",
+        "status": "retired-time-sensitive",
         "createdAt": "2026-12-05T07:44:06.176Z",
         "draftDate": "2026-12-05"
       }
@@ -273,8 +273,8 @@
   ],
   "aiRetryAfter": null,
   "dailyPlan": {
-    "date": "2026-12-05",
-    "target": 8
+    "date": "2026-12-06",
+    "target": 7
   },
   "postDelayMinutes": 62,
   "nextPostAt": 1796492434000,
