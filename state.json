@@ -286,6 +286,7 @@
     "timestamp": "2026-12-05T22:50:57.029Z",
     "style": "reading",
     "promotion": false,
-    "book": null
+    "book": null,
+    "publishedId": "17978102031034177"
   }
 }
