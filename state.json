@@ -119,6 +119,15 @@
       "style": "everyday",
       "promotion": false,
       "book": null
+    },
+    {
+      "id": "17978102031034177",
+      "text": "There's a special kind of joy when a kid catches the joke in a picture book before you do. They hold up the page like 'look, I found the funny part' and now it's their favorite story forever.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DglZJHFCX8E",
+      "timestamp": "2026-12-05T22:50:59+0000",
+      "style": "reading",
+      "promotion": false,
+      "book": null
     }
   ],
   "replies": [],
@@ -276,17 +285,7 @@
     "date": "2026-12-06",
     "target": 7
   },
-  "postDelayMinutes": 62,
-  "nextPostAt": 1796492434000,
-  "lastScheduledPostAt": 1796488714000,
-  "pending": {
-    "containerId": "17874086244663409",
-    "targetId": null,
-    "text": "There's a special kind of joy when a kid catches the joke in a picture book before you do. They hold up the page like 'look, I found the funny part' and now it's their favorite story forever.",
-    "timestamp": "2026-12-05T22:50:57.029Z",
-    "style": "reading",
-    "promotion": false,
-    "book": null,
-    "publishedId": "17978102031034177"
-  }
+  "postDelayMinutes": 90,
+  "nextPostAt": 1796516459000,
+  "lastScheduledPostAt": 1796511059000
 }
