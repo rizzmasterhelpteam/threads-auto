@@ -110,6 +110,15 @@
       "style": "everyday",
       "promotion": false,
       "book": null
+    },
+    {
+      "id": "18038008898884056",
+      "text": "People say 'just one more episode' like it's a decision and not the beginning of a three-hour trance.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DgkuhkJiYZY",
+      "timestamp": "2026-12-05T16:38:34+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null
     }
   ],
   "replies": [],
@@ -267,17 +276,7 @@
     "date": "2026-12-05",
     "target": 8
   },
-  "postDelayMinutes": 63,
-  "nextPostAt": 1796460449000,
-  "lastScheduledPostAt": 1796456669000,
-  "pending": {
-    "containerId": "17874034524663409",
-    "targetId": null,
-    "text": "People say 'just one more episode' like it's a decision and not the beginning of a three-hour trance.",
-    "timestamp": "2026-12-05T16:38:33.134Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "publishedId": "18038008898884056"
-  }
+  "postDelayMinutes": 62,
+  "nextPostAt": 1796492434000,
+  "lastScheduledPostAt": 1796488714000
 }
