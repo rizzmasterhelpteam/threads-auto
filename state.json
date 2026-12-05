@@ -153,57 +153,76 @@
     "completed": []
   },
   "queue": {
-    "date": "2026-12-02",
+    "date": "2026-12-05",
     "model": "deepseek/deepseek-v4-flash-0731",
     "provider": "relace/fp4",
     "posts": [
       {
-        "id": 0,
+        "id": "1796456646176-0",
         "kind": "everyday",
-        "text": "I have a love-hate relationship with the snooze button. I love it for nine minutes, then hate it for the rest of the day.",
+        "text": "I keep a sticky note on my laptop that says 'remember to check the sticky note.' It's just an infinite loop of me trusting future me to be more competent.",
         "bookAsin": null,
-        "status": "published",
-        "draftDate": "2026-12-02"
+        "status": "queued",
+        "createdAt": "2026-12-05T07:44:06.176Z"
       },
       {
-        "id": 1,
+        "id": "1796456646176-1",
         "kind": "everyday",
-        "text": "My fitness plan is mostly just carrying groceries from the car to the kitchen, and I'm pretty sure that counts.",
+        "text": "People say 'just one more episode' like it's a decision and not the beginning of a three-hour trance.",
         "bookAsin": null,
-        "status": "published",
-        "draftDate": "2026-12-02"
+        "status": "queued",
+        "createdAt": "2026-12-05T07:44:06.176Z"
       },
       {
-        "id": 2,
+        "id": "1796456646176-2",
         "kind": "reading",
-        "text": "Reading the same picture book for the fifth time tonight, and the kid still laughs at the same page. Honestly, that's the best review I could ask for.",
+        "text": "There's a special kind of joy when a kid catches the joke in a picture book before you do. They hold up the page like 'look, I found the funny part' and now it's their favorite story forever.",
         "bookAsin": null,
-        "status": "retired-time-sensitive",
-        "draftDate": "2026-12-02"
+        "status": "queued",
+        "createdAt": "2026-12-05T07:44:06.176Z"
       },
       {
-        "id": 3,
+        "id": "1796456646176-3",
         "kind": "everyday",
-        "text": "Me: I'm not going to buy anything, just browsing.\nAlso me: Buys a garlic press, a mini ladder, and a mug shaped like a frog.",
+        "text": "Why is 'I'll do it in five minutes' the most dangerous sentence a person can say? Five minutes later, the couch has absorbed all my ambition.",
         "bookAsin": null,
-        "status": "published",
-        "draftDate": "2026-12-02"
+        "status": "queued",
+        "createdAt": "2026-12-05T07:44:06.176Z"
       },
       {
-        "id": 4,
-        "kind": "everyday",
-        "text": "I'm on the last chip. Do I eat it and enjoy it, or save it for later like a responsible adult? This is the real struggle.",
-        "bookAsin": null,
-        "status": "published",
-        "draftDate": "2026-12-02"
-      },
-      {
-        "id": 5,
+        "id": "1796456646176-4",
         "kind": "author",
-        "text": "Writing for kids keeps you honest. You can't hide behind fancy words or long tangents. They just want a good story, and they'll tell you if you missed the mark. That's the best feedback loop.",
+        "text": "Writing for kids is the best editing course I never took. Every sentence gets tested by a ruthless critic who has no patience for adjectives when there's a page to turn.",
         "bookAsin": null,
-        "status": "published",
-        "draftDate": "2026-12-02"
+        "status": "queued",
+        "createdAt": "2026-12-05T07:44:06.176Z"
+      },
+      {
+        "id": "1796456646176-5",
+        "kind": "promotion",
+        "text": "Some entertainers follow a script. Milo the moose prefers stand-up comedy and a complete lack of coordination.\n\nOh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
+        "bookAsin": "B0HQT9JHYK",
+        "status": "queued",
+        "createdAt": "2026-12-05T07:44:06.176Z"
+      },
+      {
+        "id": "1796456646176-6",
+        "kind": "everyday",
+        "text": "I can't be the only one who has a 'pocket place' — a junk drawer where pens go to retire and rubber bands raise families.",
+        "bookAsin": null,
+        "status": "held-validation",
+        "issues": [
+          "Dash separator rejected; use ordinary punctuation."
+        ],
+        "createdAt": "2026-12-05T07:44:06.176Z"
+      },
+      {
+        "id": "1796456646176-7",
+        "kind": "question",
+        "text": "What's a book you loved as a kid that you still think about today, and why does it stick with you?",
+        "bookAsin": null,
+        "status": "queued",
+        "createdAt": "2026-12-05T07:44:06.176Z"
       }
     ]
   },
