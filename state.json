@@ -92,6 +92,15 @@
       "style": "everyday",
       "promotion": false,
       "book": null
+    },
+    {
+      "id": "18180569215460487",
+      "text": "Writing for kids keeps you honest. You can't hide behind fancy words or long tangents. They just want a good story, and they'll tell you if you missed the mark. That's the best feedback loop.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/Dgi9dvBoctZ",
+      "timestamp": "2026-12-05T00:10:37+0000",
+      "style": "author",
+      "promotion": false,
+      "book": null
     }
   ],
   "replies": [],
@@ -214,17 +223,7 @@
     "date": "2026-12-05",
     "target": 8
   },
-  "postDelayMinutes": 67,
-  "nextPostAt": 1796409380000,
-  "lastScheduledPostAt": 1796405360000,
-  "pending": {
-    "containerId": "17873875098663409",
-    "targetId": null,
-    "text": "Writing for kids keeps you honest. You can't hide behind fancy words or long tangents. They just want a good story, and they'll tell you if you missed the mark. That's the best feedback loop.",
-    "timestamp": "2026-12-05T00:10:36.225Z",
-    "style": "author",
-    "promotion": false,
-    "book": null,
-    "publishedId": "18180569215460487"
-  }
+  "postDelayMinutes": 107,
+  "nextPostAt": 1796435857000,
+  "lastScheduledPostAt": 1796429437000
 }
