@@ -252,9 +252,12 @@
         "kind": "promotion",
         "text": "Some entertainers follow a script. Milo the moose prefers stand-up comedy and a complete lack of coordination.\n\nOh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
-        "status": "queued",
+        "status": "held-fact-check",
         "createdAt": "2026-12-05T07:44:06.176Z",
-        "draftDate": "2026-12-05"
+        "draftDate": "2026-12-05",
+        "issues": [
+          "Draft is empty or exceeds character limit."
+        ]
       },
       {
         "id": "1796456646176-6",
