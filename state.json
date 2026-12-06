@@ -296,5 +296,14 @@
   },
   "postDelayMinutes": 76,
   "nextPostAt": 1796532689000,
-  "lastScheduledPostAt": 1796528129000
+  "lastScheduledPostAt": 1796528129000,
+  "pending": {
+    "containerId": "17874194883663409",
+    "targetId": null,
+    "text": "Writing for kids is the best editing course I never took. Every sentence gets tested by a ruthless critic who has no patience for adjectives when there's a page to turn.",
+    "timestamp": "2026-12-06T12:35:55.938Z",
+    "style": "author",
+    "promotion": false,
+    "book": null
+  }
 }
