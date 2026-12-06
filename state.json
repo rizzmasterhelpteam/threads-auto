@@ -137,6 +137,15 @@
       "style": "everyday",
       "promotion": false,
       "book": null
+    },
+    {
+      "id": "17951637486388433",
+      "text": "Writing for kids is the best editing course I never took. Every sentence gets tested by a ruthless critic who has no patience for adjectives when there's a page to turn.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/Dgm3jkRFSjm",
+      "timestamp": "2026-12-06T12:35:58+0000",
+      "style": "author",
+      "promotion": false,
+      "book": null
     }
   ],
   "replies": [],
@@ -294,17 +303,7 @@
     "date": "2026-12-06",
     "target": 7
   },
-  "postDelayMinutes": 76,
-  "nextPostAt": 1796532689000,
-  "lastScheduledPostAt": 1796528129000,
-  "pending": {
-    "containerId": "17874194883663409",
-    "targetId": null,
-    "text": "Writing for kids is the best editing course I never took. Every sentence gets tested by a ruthless critic who has no patience for adjectives when there's a page to turn.",
-    "timestamp": "2026-12-06T12:35:55.938Z",
-    "style": "author",
-    "promotion": false,
-    "book": null,
-    "publishedId": "17951637486388433"
-  }
+  "postDelayMinutes": 84,
+  "nextPostAt": 1796565598000,
+  "lastScheduledPostAt": 1796560558000
 }
