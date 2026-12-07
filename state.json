@@ -326,5 +326,14 @@
   },
   "postDelayMinutes": 84,
   "nextPostAt": 1796565598000,
-  "lastScheduledPostAt": 1796560558000
+  "lastScheduledPostAt": 1796560558000,
+  "pending": {
+    "containerId": "17874396888663409",
+    "targetId": null,
+    "text": "My phone battery dies at 20% like it's making a dramatic exit. 'I can't go on like this,' it says, and then it's gone.",
+    "timestamp": "2026-12-07T11:48:58.738Z",
+    "style": "everyday",
+    "promotion": false,
+    "book": null
+  }
 }
