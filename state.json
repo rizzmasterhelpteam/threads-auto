@@ -198,87 +198,65 @@
     "completed": []
   },
   "queue": {
-    "date": "2026-12-05",
+    "date": "2026-12-07",
     "model": "deepseek/deepseek-v4-flash-0731",
     "provider": "relace/fp4",
     "posts": [
       {
-        "id": "1796456646176-0",
+        "id": "1796644128094-0",
         "kind": "everyday",
-        "text": "I keep a sticky note on my laptop that says 'remember to check the sticky note.' It's just an infinite loop of me trusting future me to be more competent.",
+        "text": "My phone battery dies at 20% like it's making a dramatic exit. 'I can't go on like this,' it says, and then it's gone.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-05T07:44:06.176Z",
-        "draftDate": "2026-12-05"
+        "status": "queued",
+        "createdAt": "2026-12-07T11:48:48.094Z"
       },
       {
-        "id": "1796456646176-1",
+        "id": "1796644128094-1",
         "kind": "everyday",
-        "text": "People say 'just one more episode' like it's a decision and not the beginning of a three-hour trance.",
+        "text": "I asked for a raise and got a 'we'll circle back.' I've been circling for three weeks. I'm basically a compass now.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-05T07:44:06.176Z",
-        "draftDate": "2026-12-05"
+        "status": "queued",
+        "createdAt": "2026-12-07T11:48:48.094Z"
       },
       {
-        "id": "1796456646176-2",
+        "id": "1796644128094-2",
+        "kind": "everyday",
+        "text": "The gym is a great place to sit in the parking lot and scroll through your phone while deciding you'll go tomorrow instead.",
+        "bookAsin": null,
+        "status": "queued",
+        "createdAt": "2026-12-07T11:48:48.094Z"
+      },
+      {
+        "id": "1796644128094-3",
         "kind": "reading",
-        "text": "There's a special kind of joy when a kid catches the joke in a picture book before you do. They hold up the page like 'look, I found the funny part' and now it's their favorite story forever.",
+        "text": "You know a book is good when you start reading it on your lunch break and suddenly it's 2 AM and you're wondering where your evening went.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-05T07:44:06.176Z",
-        "draftDate": "2026-12-05"
+        "status": "queued",
+        "createdAt": "2026-12-07T11:48:48.094Z"
       },
       {
-        "id": "1796456646176-3",
-        "kind": "everyday",
-        "text": "Why is 'I'll do it in five minutes' the most dangerous sentence a person can say? Five minutes later, the couch has absorbed all my ambition.",
-        "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-05T07:44:06.176Z",
-        "draftDate": "2026-12-05"
-      },
-      {
-        "id": "1796456646176-4",
+        "id": "1796644128094-4",
         "kind": "author",
-        "text": "Writing for kids is the best editing course I never took. Every sentence gets tested by a ruthless critic who has no patience for adjectives when there's a page to turn.",
+        "text": "Writing for kids means every scene has to earn its keep. No fluff, no filler. If the moose doesn't get into trouble by page three, you've lost them.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-05T07:44:06.176Z",
-        "draftDate": "2026-12-05"
+        "status": "queued",
+        "createdAt": "2026-12-07T11:48:48.094Z"
       },
       {
-        "id": "1796456646176-5",
-        "kind": "promotion",
-        "text": "Some entertainers follow a script. Milo the moose prefers stand-up comedy and a complete lack of coordination.\n\nOh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
-        "bookAsin": "B0HQT9JHYK",
-        "status": "held-fact-check",
-        "createdAt": "2026-12-05T07:44:06.176Z",
-        "draftDate": "2026-12-05",
-        "issues": [
-          "Draft is empty or exceeds character limit."
-        ]
-      },
-      {
-        "id": "1796456646176-6",
-        "kind": "everyday",
-        "text": "I can't be the only one who has a 'pocket place' — a junk drawer where pens go to retire and rubber bands raise families.",
-        "bookAsin": null,
-        "status": "held-validation",
-        "issues": [
-          "Dash separator rejected; use ordinary punctuation."
-        ],
-        "createdAt": "2026-12-05T07:44:06.176Z",
-        "draftDate": "2026-12-05"
-      },
-      {
-        "id": "1796456646176-7",
+        "id": "1796644128094-5",
         "kind": "question",
-        "text": "What's a book you loved as a kid that you still think about today, and why does it stick with you?",
+        "text": "What's the one book you wish you could read again for the first time?",
         "bookAsin": null,
-        "status": "retired-time-sensitive",
-        "createdAt": "2026-12-05T07:44:06.176Z",
-        "draftDate": "2026-12-05"
+        "status": "queued",
+        "createdAt": "2026-12-07T11:48:48.094Z"
+      },
+      {
+        "id": "1796644128094-6",
+        "kind": "promotion",
+        "text": "Milo the moose thinks a little red bike is a great idea. It isn't. But the baker's pink cake? That's a whole story. Oh, Moose! What Did You Do? is out now! https://www.amazon.com/dp/B0HQT9JHYK",
+        "bookAsin": "B0HQT9JHYK",
+        "status": "queued",
+        "createdAt": "2026-12-07T11:48:48.094Z"
       }
     ]
   },
@@ -341,7 +319,7 @@
       "output": 437
     }
   ],
-  "aiRetryAfter": 1796613235054,
+  "aiRetryAfter": null,
   "dailyPlan": {
     "date": "2026-12-07",
     "target": 7
