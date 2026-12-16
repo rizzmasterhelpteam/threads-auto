@@ -32,6 +32,7 @@ function run(directory, scenario, recoveredText = '', clock = '2026-12-02T18:00:
     };
     Math.random = () => 0.5;
     let createdText;
+    let createdTopic;
     globalThis.fetch = async (url, options = {}) => {
       url = String(url);
       let data;
@@ -50,11 +51,13 @@ function run(directory, scenario, recoveredText = '', clock = '2026-12-02T18:00:
         data = {id:'published'};
       } else if (url.includes('/published?')) data = {
         id:'published',text:createdText,permalink:'https://www.threads.com/@jake_west_real/post/verified',
+        topic_tag:createdTopic,
         timestamp:${JSON.stringify(clock)}
       };
       else if (url.includes('/container?')) data = {status:'FINISHED'};
       else {
         createdText = options.body.get('text');
+        createdTopic = options.body.get('topic_tag');
         data = {id:'container'};
       }
       return Response.json(data);
@@ -90,6 +93,7 @@ test('real publishing entry point uses one batch call and restart uses no extra 
     assert.equal(state.queue.posts[0].status, 'published');
     assert.ok(state.queue.posts.slice(1).every(p => p.status === 'queued'));
     assert.equal(state.posts[0].permalink,'https://www.threads.com/@jake_west_real/post/verified');
+    assert.equal(state.posts[0].topicTag,'Everyday Humor');
     const restart=run(directory,'success',state.posts[0].text);
     assert.equal(restart.status,0,restart.stderr);
     assert.ok(!restart.stdout.includes('MODEL_CALL'));
@@ -123,6 +127,7 @@ test('a late run skips a duplicate and capped promotion, then publishes one save
     const state = JSON.parse(readFileSync(statePath));
     assert.deepEqual(state.queue.posts.map(p => p.status), ['skipped-existing', 'queued', 'published', 'queued']);
     assert.equal(state.posts.at(-1).text, drafts[4]);
+    assert.equal(state.posts.at(-1).topicTag, 'Reading');
   } finally {
     rmSync(directory, { recursive: true });
   }

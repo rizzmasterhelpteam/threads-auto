@@ -5,6 +5,13 @@
   "audience": "Parents, caregivers, teachers and children's book readers.",
   "voice": "Conversational humor with a recognizable setup and a complete payoff, sincere indie-author appreciation, and genuine reading questions. Follow config/content-reference.json.",
   "language": "English",
+  "topicTags": {
+    "everyday": "Everyday Humor",
+    "reading": "Reading",
+    "author": "Writing Community",
+    "question": "Books",
+    "promotion": "Childrens Books"
+  },
   "topics": [
     "everyday life",
     "relatable everyday humor",

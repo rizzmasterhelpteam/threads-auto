@@ -128,10 +128,12 @@ let selectedBook = null;
 let isPromotion = false;
 
 async function publish(text, targetId, publicComment = false) {
+  const topicTag = !targetId && brand.useDraftQueue && brand.topicTags?.[selectedStyle];
   const container = await threads(`${user.id}/threads`, {
     media_type: isPromotion && selectedBook?.coverUrl && !targetId ? 'IMAGE' : 'TEXT', text,
     ...(isPromotion && selectedBook?.coverUrl && !targetId ? { image_url: selectedBook.coverUrl, alt_text: selectedBook.title + ' book cover' } : {}),
     ...(targetId ? { reply_to_id: targetId } : {}),
+    ...(topicTag ? { topic_tag: topicTag } : {}),
   }, 'POST');
   if (!container.id) throw new Error('Threads did not return a container ID.');
   // Persist remotely BEFORE publishing. If a publish times out, later runs stop
@@ -150,9 +152,13 @@ async function publish(text, targetId, publicComment = false) {
   if (!result.id) throw new Error('Publish outcome uncertain. Resolve pending state.');
   state.pending.publishedId = result.id;
   await checkpoint();
-  const verified = await threads(result.id, { fields: 'id,text,permalink,timestamp' });
+  const verified = await threads(result.id, { fields: topicTag ? 'id,text,permalink,timestamp,topic_tag' : 'id,text,permalink,timestamp' });
   if (verified.text !== text || !verified.permalink) throw new Error('Published post verification incomplete; pending retained.');
   const entry = { id: result.id, text, permalink: verified.permalink, timestamp: verified.timestamp || new Date().toISOString(), style: selectedStyle, promotion: !targetId && isPromotion, book: selectedBook?.asin || null, ...(targetId ? { targetId, publicComment } : {}) };
+  if (topicTag) {
+    if (verified.topic_tag) entry.topicTag = verified.topic_tag;
+    console.log(`Threads topic tag: requested=${topicTag}; returned=${verified.topic_tag || '(none)'}`);
+  }
   (targetId ? state.replies : state.posts).push(entry);
   if (brand.useDraftQueue && !targetId) scheduleNextPost(state);
   delete state.pending;
