@@ -352,5 +352,14 @@
   },
   "postDelayMinutes": 115,
   "nextPostAt": 1797416417000,
-  "lastScheduledPostAt": 1797409517000
+  "lastScheduledPostAt": 1797409517000,
+  "pending": {
+    "containerId": "17876490033663409",
+    "targetId": null,
+    "text": "You know a book is good when you start reading it on your lunch break and suddenly it's 2 AM and you're wondering where your evening went.",
+    "timestamp": "2026-12-16T19:41:48.882Z",
+    "style": "reading",
+    "promotion": false,
+    "book": null
+  }
 }
