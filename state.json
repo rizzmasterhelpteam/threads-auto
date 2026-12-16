@@ -156,6 +156,15 @@
       "promotion": false,
       "book": null,
       "deletedAt": "2026-12-16T08:25:10.274Z"
+    },
+    {
+      "id": "18391502155232297",
+      "text": "I asked for a raise and got a 'we'll circle back.' I've been circling for three weeks. I'm basically a compass now.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhAK0Tzkbkr",
+      "timestamp": "2026-12-16T08:25:17+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null
     }
   ],
   "replies": [],
@@ -341,17 +350,7 @@
     "date": "2026-12-16",
     "target": 8
   },
-  "postDelayMinutes": 80,
-  "nextPostAt": 1796565358000,
-  "lastScheduledPostAt": 1796560558000,
-  "pending": {
-    "containerId": "17876354202663409",
-    "targetId": null,
-    "text": "I asked for a raise and got a 'we'll circle back.' I've been circling for three weeks. I'm basically a compass now.",
-    "timestamp": "2026-12-16T08:25:15.277Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "publishedId": "18391502155232297"
-  }
+  "postDelayMinutes": 115,
+  "nextPostAt": 1797416417000,
+  "lastScheduledPostAt": 1797409517000
 }
