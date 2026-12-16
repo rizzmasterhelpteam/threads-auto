@@ -218,7 +218,8 @@
         "text": "My phone battery dies at 20% like it's making a dramatic exit. 'I can't go on like this,' it says, and then it's gone.",
         "bookAsin": null,
         "status": "published",
-        "createdAt": "2026-12-07T11:48:48.094Z"
+        "createdAt": "2026-12-07T11:48:48.094Z",
+        "draftDate": "2026-12-07"
       },
       {
         "id": "1796644128094-1",
@@ -226,15 +227,17 @@
         "text": "I asked for a raise and got a 'we'll circle back.' I've been circling for three weeks. I'm basically a compass now.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-07T11:48:48.094Z"
+        "createdAt": "2026-12-07T11:48:48.094Z",
+        "draftDate": "2026-12-07"
       },
       {
         "id": "1796644128094-2",
         "kind": "everyday",
         "text": "The gym is a great place to sit in the parking lot and scroll through your phone while deciding you'll go tomorrow instead.",
         "bookAsin": null,
-        "status": "queued",
-        "createdAt": "2026-12-07T11:48:48.094Z"
+        "status": "retired-time-sensitive",
+        "createdAt": "2026-12-07T11:48:48.094Z",
+        "draftDate": "2026-12-07"
       },
       {
         "id": "1796644128094-3",
@@ -242,7 +245,8 @@
         "text": "You know a book is good when you start reading it on your lunch break and suddenly it's 2 AM and you're wondering where your evening went.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-07T11:48:48.094Z"
+        "createdAt": "2026-12-07T11:48:48.094Z",
+        "draftDate": "2026-12-07"
       },
       {
         "id": "1796644128094-4",
@@ -250,7 +254,8 @@
         "text": "Writing for kids means every scene has to earn its keep. No fluff, no filler. If the moose doesn't get into trouble by page three, you've lost them.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-07T11:48:48.094Z"
+        "createdAt": "2026-12-07T11:48:48.094Z",
+        "draftDate": "2026-12-07"
       },
       {
         "id": "1796644128094-5",
@@ -258,7 +263,8 @@
         "text": "What's the one book you wish you could read again for the first time?",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-07T11:48:48.094Z"
+        "createdAt": "2026-12-07T11:48:48.094Z",
+        "draftDate": "2026-12-07"
       },
       {
         "id": "1796644128094-6",
@@ -266,7 +272,8 @@
         "text": "Milo the moose thinks a little red bike is a great idea. It isn't. But the baker's pink cake? That's a whole story. Oh, Moose! What Did You Do? is out now! https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
         "status": "queued",
-        "createdAt": "2026-12-07T11:48:48.094Z"
+        "createdAt": "2026-12-07T11:48:48.094Z",
+        "draftDate": "2026-12-07"
       }
     ]
   },
@@ -331,10 +338,10 @@
   ],
   "aiRetryAfter": null,
   "dailyPlan": {
-    "date": "2026-12-07",
-    "target": 7
+    "date": "2026-12-16",
+    "target": 8
   },
-  "postDelayMinutes": 108,
-  "nextPostAt": 1796650620000,
-  "lastScheduledPostAt": 1796644140000
+  "postDelayMinutes": 80,
+  "nextPostAt": 1796565358000,
+  "lastScheduledPostAt": 1796560558000
 }
