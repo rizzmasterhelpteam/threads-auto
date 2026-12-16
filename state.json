@@ -165,6 +165,16 @@
       "style": "everyday",
       "promotion": false,
       "book": null
+    },
+    {
+      "id": "18112313768626522",
+      "text": "You know a book is good when you start reading it on your lunch break and suddenly it's 2 AM and you're wondering where your evening went.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhBYPeLmSA6",
+      "timestamp": "2026-12-16T19:41:50+0000",
+      "style": "reading",
+      "promotion": false,
+      "book": null,
+      "topicTag": "Reading"
     }
   ],
   "replies": [],
@@ -350,17 +360,7 @@
     "date": "2026-12-17",
     "target": 7
   },
-  "postDelayMinutes": 115,
-  "nextPostAt": 1797416417000,
-  "lastScheduledPostAt": 1797409517000,
-  "pending": {
-    "containerId": "17876490033663409",
-    "targetId": null,
-    "text": "You know a book is good when you start reading it on your lunch break and suddenly it's 2 AM and you're wondering where your evening went.",
-    "timestamp": "2026-12-16T19:41:48.882Z",
-    "style": "reading",
-    "promotion": false,
-    "book": null,
-    "publishedId": "18112313768626522"
-  }
+  "postDelayMinutes": 120,
+  "nextPostAt": 1797457310000,
+  "lastScheduledPostAt": 1797450110000
 }
