@@ -347,8 +347,8 @@
   ],
   "aiRetryAfter": null,
   "dailyPlan": {
-    "date": "2026-12-16",
-    "target": 8
+    "date": "2026-12-17",
+    "target": 7
   },
   "postDelayMinutes": 115,
   "nextPostAt": 1797416417000,
