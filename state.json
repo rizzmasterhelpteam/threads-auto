@@ -154,7 +154,8 @@
       "timestamp": "2026-12-07T11:49:00+0000",
       "style": "everyday",
       "promotion": false,
-      "book": null
+      "book": null,
+      "deletedAt": "2026-12-16T08:25:10.274Z"
     }
   ],
   "replies": [],
