@@ -360,6 +360,7 @@
     "timestamp": "2026-12-16T19:41:48.882Z",
     "style": "reading",
     "promotion": false,
-    "book": null
+    "book": null,
+    "publishedId": "18112313768626522"
   }
 }
