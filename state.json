@@ -263,7 +263,7 @@
         "kind": "reading",
         "text": "You know a book is good when you start reading it on your lunch break and suddenly it's 2 AM and you're wondering where your evening went.",
         "bookAsin": null,
-        "status": "queued",
+        "status": "published",
         "createdAt": "2026-12-07T11:48:48.094Z",
         "draftDate": "2026-12-07"
       },
