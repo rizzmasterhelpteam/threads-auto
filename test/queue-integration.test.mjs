@@ -55,7 +55,9 @@ function run(directory, scenario, recoveredText = '', clock = '2026-12-02T18:00:
         timestamp:${JSON.stringify(clock)}
       };
       else if (url.includes('/container?')) data = {status:'FINISHED'};
+      else if (url.includes('/prior?')) data = { topic_tag: 'Everyday Humor' };
       else {
+        writeSync(1, 'CONTAINER_CALL\\n');
         createdText = options.body.get('text');
         createdTopic = options.body.get('topic_tag');
         data = {id:'container'};
@@ -144,7 +146,9 @@ test('uncertain publish is recovered by reading the live post without submitting
     assert.equal(recovered.status,0,recovered.stderr);
     assert.ok(!recovered.stdout.includes('PUBLISH_CALL'));
     assert.ok(!recovered.stdout.includes('MODEL_CALL'));
-    assert.equal(JSON.parse(readFileSync(join(directory,'state.json'))).pending,undefined);
+    const recoveredState = JSON.parse(readFileSync(join(directory,'state.json')));
+    assert.equal(recoveredState.pending, undefined);
+    assert.equal(recoveredState.posts[0].topicTag, 'Everyday Humor');
   } finally { rmSync(directory,{recursive:true}); }
 });
 
@@ -157,4 +161,20 @@ test('429 persists a backoff so scheduler polling does not regenerate immediatel
     assert.ok(!next.stdout.includes('MODEL_CALL'));
     assert.ok(!next.stdout.includes('PUBLISH_CALL'));
   } finally { rmSync(directory,{recursive:true}); }
+});
+
+test('a queued post with a missing topic mapping fails before creating a Threads container', () => {
+  const directory = setup();
+  try {
+    const configPath = join(directory, 'brand.json');
+    const brand = JSON.parse(readFileSync(configPath));
+    delete brand.topicTags.everyday;
+    writeFileSync(configPath, JSON.stringify(brand));
+    const result = run(directory, 'success');
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /No Threads topic tag configured for post kind: everyday/);
+    assert.doesNotMatch(result.stdout, /CONTAINER_CALL|PUBLISH_CALL/);
+  } finally {
+    rmSync(directory, { recursive: true });
+  }
 });

@@ -100,19 +100,28 @@ export async function writeEngagement(input, brand, options = {}) {
         typeof c.context !== 'string' || typeof c.comment !== 'string') throw new Error('Invalid conversation candidate.');
     ids.add(c.id);
   }
+  const drafts = [], held = [];
+  const candidates = input.candidates.filter(c => {
+    // Catch explicit calls for group testimony before sending conversation text to the writer.
+    const addressedGroup = /(?:^|[\n.!?]\s*)(?:(?:hey|hi|calling(?: all)?|any|to all(?: the)?|where are (?:all )?(?:the )?)\s+)?(?:(?:new|first[- ]time|working|stay[- ]at[- ]home|single|bookish|book|fellow|boy|girl)\s+)*(?:moms?|mums?|mothers?|dads?|fathers?|parents?)\b\s*(?:[,!:?]|only\b|(?:of|out there)\b|(?:what|how|which|when|do|does|did|have|can|would|who|where|is|are)\b)|\b(?:question|poll|advice|input|answers?|replies|responses|hear)\s+(?:for|from)\s+(?:all\s+)?(?:the\s+)?(?:moms?|mums?|mothers?|dads?|fathers?|parents?)\b|\b(?:moms?|mums?|mothers?|dads?|fathers?|parents?)\s+only\b/i;
+    if (c.kind !== 'outbound' || ![c.context, c.comment].some(text => addressedGroup.test(text.trim()))) return true;
+    held.push({ id: c.id, reason: 'The conversation addresses parents or a specific group of parents.' });
+    return false;
+  });
+  if (!candidates.length) return { drafts, held };
   const generated = await callWriter([
     { role: 'system', content: reference.voice + '\n' + reference.rules.join('\n') +
+      '\nYou write for Jake West, a male children’s book author. He can contribute as an author or reader. His parenthood, teaching experience and other personal roles are unverified. For outbound engagement, prioritize open conversations among readers, indie authors, teachers, librarians, parents and caregivers about picture books, read-alouds, storytime, reading and publishing. General humor is eligible when it welcomes a contribution Jake can genuinely make. Omit any candidate if the root or target asks for answers from moms or another group Jake cannot speak for, including requests for firsthand parenting experience. Apply this to nested replies too. A parent asking everyone for picture-book recommendations is eligible. On Jake’s own posts, answer direct questions as the author or skip if they require experience he cannot claim.' +
       '\nReturn JSON {replies:[{contextId:string,text:string,bookAsin:string|null}]}. Use the supplied IDs. Skip irrelevant candidates by omitting them. Each reply must fit the actual comment and context. Keep it brief. Recommend our books only if asked or directly relevant to a request for recommendations. Use I wrote or my book for recommendations. Link only if the person explicitly asks for a link. Never claim personal experiences, household members, pets or purchases. Do not describe your own habits, routine, schedule, past events or medical conditions. In replies, use observations about the supplied conversation instead of generic first-person storytelling. Do not invent a different conversation.' },
     { role: 'user', content: JSON.stringify({
-      candidates: input.candidates, books: brand.books.map(b => publicBook(b)),
+      candidates, books: brand.books.map(b => publicBook(b)),
       references: reference.references, recent: input.recent || [],
     }) },
   ], options);
   if (!Array.isArray(generated.replies)) throw new Error('Writer returned invalid engagement batch.');
-  const drafts = [], held = [];
   const used = new Set();
   for (const reply of generated.replies) {
-    const c = input.candidates.find(c => c.id === reply.contextId);
+    const c = candidates.find(c => c.id === reply.contextId);
     if (!c || used.has(c.id)) throw new Error('Unknown or duplicated conversation ID.');
     used.add(c.id);
     let text = validateDraft({ action: 'publish', text: reply.text }, 'reply', brand);

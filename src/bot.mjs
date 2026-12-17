@@ -128,7 +128,9 @@ let selectedBook = null;
 let isPromotion = false;
 
 async function publish(text, targetId, publicComment = false) {
-  const topicTag = !targetId && brand.useDraftQueue && brand.topicTags?.[selectedStyle];
+  const requiresTopic = !targetId && brand.useDraftQueue;
+  const topicTag = requiresTopic && brand.topicTags?.[selectedStyle]?.trim();
+  if (requiresTopic && !topicTag) throw new Error(`No Threads topic tag configured for post kind: ${selectedStyle}.`);
   const container = await threads(`${user.id}/threads`, {
     media_type: isPromotion && selectedBook?.coverUrl && !targetId ? 'IMAGE' : 'TEXT', text,
     ...(isPromotion && selectedBook?.coverUrl && !targetId ? { image_url: selectedBook.coverUrl, alt_text: selectedBook.title + ' book cover' } : {}),
@@ -138,7 +140,7 @@ async function publish(text, targetId, publicComment = false) {
   if (!container.id) throw new Error('Threads did not return a container ID.');
   // Persist remotely BEFORE publishing. If a publish times out, later runs stop
   // instead of sending a duplicate. Container creation alone does not publish.
-  state.pending = { containerId: container.id, targetId: targetId || null, text, timestamp: new Date().toISOString(), style: selectedStyle, promotion: !targetId && isPromotion, book: selectedBook?.asin || null };
+  state.pending = { containerId: container.id, targetId: targetId || null, text, timestamp: new Date().toISOString(), style: selectedStyle, promotion: !targetId && isPromotion, book: selectedBook?.asin || null, ...(topicTag ? { requestedTopicTag: topicTag } : {}) };
   await checkpoint();
   let ready = false;
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -156,8 +158,10 @@ async function publish(text, targetId, publicComment = false) {
   if (verified.text !== text || !verified.permalink) throw new Error('Published post verification incomplete; pending retained.');
   const entry = { id: result.id, text, permalink: verified.permalink, timestamp: verified.timestamp || new Date().toISOString(), style: selectedStyle, promotion: !targetId && isPromotion, book: selectedBook?.asin || null, ...(targetId ? { targetId, publicComment } : {}) };
   if (topicTag) {
+    entry.requestedTopicTag = topicTag;
     if (verified.topic_tag) entry.topicTag = verified.topic_tag;
     console.log(`Threads topic tag: requested=${topicTag}; returned=${verified.topic_tag || '(none)'}`);
+    if (!verified.topic_tag) console.warn('Threads published the post without confirming its topic tag. A second copy will not be sent.');
   }
   (targetId ? state.replies : state.posts).push(entry);
   if (brand.useDraftQueue && !targetId) scheduleNextPost(state);
@@ -213,7 +217,16 @@ async function runQueue() {
     if (matches.length !== 1) throw new Error('Uncertain publish cannot be reconciled uniquely. Pending retained; no resubmission.');
     if (live) {
       const found = matches[0];
-      if (!state.posts.some(p => p.id === found.id)) state.posts.push({ ...found, promotion: !!pending.promotion, book: pending.book || null, style: pending.style || 'recovered' });
+      if (!state.posts.some(p => p.id === found.id)) {
+        const recovered = { ...found, promotion: !!pending.promotion, book: pending.book || null, style: pending.style || 'recovered' };
+        if (pending.requestedTopicTag) {
+          recovered.requestedTopicTag = pending.requestedTopicTag;
+          const { topic_tag } = await threads(found.id, { fields: 'topic_tag' });
+          if (topic_tag) recovered.topicTag = topic_tag;
+          console.log(`Recovered Threads topic tag: requested=${pending.requestedTopicTag}; returned=${topic_tag || '(none)'}`);
+        }
+        state.posts.push(recovered);
+      }
       for (const post of state.queue?.posts || []) if (post.text === pending.text) post.status = 'published';
       delete state.pending;
       scheduleNextPost(state);

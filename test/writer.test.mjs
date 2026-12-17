@@ -81,3 +81,20 @@ test('book replies receive a factual check and empty rounds use no model calls',
   assert.equal(calls.length, 2);
   assert.deepEqual(await writeEngagement({ candidates: [] }, brand), { drafts: [], held: [] });
 });
+
+test('outbound audience filtering blocks moms-only roots and nested targets before drafting', async () => {
+  const calls = [];
+  const root = 'https://www.threads.com/@reader/post/root';
+  const candidates = [
+    { id: 'root', context: 'Moms, how do you handle bedtime?', comment: 'This is hard every night.' },
+    { id: 'target', context: 'Picture books for bedtime', comment: 'Question for mums: What worked for you?' },
+    { id: 'open', context: 'I’m a mom looking for books.', comment: 'Anyone have a favorite read-aloud?' },
+  ].map(c => ({ ...c, kind: 'outbound', root, target: root + '/' + c.id }));
+  const text = 'Rhyming books are fun when everyone starts guessing the next line.';
+  const result = await writeEngagement({ candidates }, brand, {
+    fetchImpl: responses([{ replies: [{ contextId: 'open', text, bookAsin: null }] }], calls),
+  });
+  assert.deepEqual(result.held.map(c => c.id), ['root', 'target']);
+  assert.deepEqual(result.drafts.map(c => c.id), ['open']);
+  assert.deepEqual(JSON.parse(calls[0].messages[1].content).candidates.map(c => c.id), ['open']);
+});
