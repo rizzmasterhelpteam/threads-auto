@@ -362,5 +362,14 @@
   },
   "postDelayMinutes": 120,
   "nextPostAt": 1797457310000,
-  "lastScheduledPostAt": 1797450110000
+  "lastScheduledPostAt": 1797450110000,
+  "pending": {
+    "containerId": "17876538345663409",
+    "targetId": null,
+    "text": "Writing for kids means every scene has to earn its keep. No fluff, no filler. If the moose doesn't get into trouble by page three, you've lost them.",
+    "timestamp": "2026-12-17T01:09:06.631Z",
+    "style": "author",
+    "promotion": false,
+    "book": null
+  }
 }
