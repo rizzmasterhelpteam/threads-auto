@@ -268,7 +268,8 @@
         "text": "Me walking into a room with total confidence, forgetting why I came in, and then pretending to look for something so I don't look crazy. The room knows. The room judges.",
         "bookAsin": null,
         "status": "published",
-        "createdAt": "2026-12-17T19:17:27.749Z"
+        "createdAt": "2026-12-17T19:17:27.749Z",
+        "draftDate": "2026-12-18"
       },
       {
         "id": "1797535047749-1",
@@ -276,7 +277,8 @@
         "text": "Kids' books are the only ones where the main character can cause absolute chaos and still be forgiven by the end. We could learn a lot from that.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-17T19:17:27.749Z"
+        "createdAt": "2026-12-17T19:17:27.749Z",
+        "draftDate": "2026-12-18"
       },
       {
         "id": "1797535047749-2",
@@ -284,7 +286,8 @@
         "text": "I've mastered the art of looking busy. I open a spreadsheet, squint at it, and nod. Ten minutes later I realize I've been looking at the same column the whole time.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-17T19:17:27.749Z"
+        "createdAt": "2026-12-17T19:17:27.749Z",
+        "draftDate": "2026-12-18"
       },
       {
         "id": "1797535047749-3",
@@ -292,7 +295,8 @@
         "text": "Writing for kids means your first draft gets read by someone who has no idea what foreshadowing is, but can spot a boring page from across the room. They don't care about your themes. They just want to know when the moose comes back.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-17T19:17:27.749Z"
+        "createdAt": "2026-12-17T19:17:27.749Z",
+        "draftDate": "2026-12-18"
       },
       {
         "id": "1797535047749-4",
@@ -300,7 +304,8 @@
         "text": "The treadmill goes up to 12 but I'm at 2, holding the handles like it's a roller coaster. Every run is basically a fast walk I could do with a sandwich in my hand.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-17T19:17:27.749Z"
+        "createdAt": "2026-12-17T19:17:27.749Z",
+        "draftDate": "2026-12-18"
       },
       {
         "id": "1797535047749-5",
@@ -308,7 +313,8 @@
         "text": "What's the one character in a kids' book you think would be the worst roommate? Mine's that pigeon who never gets what he wants, because he'd just scream about buses all day.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-17T19:17:27.749Z"
+        "createdAt": "2026-12-17T19:17:27.749Z",
+        "draftDate": "2026-12-18"
       },
       {
         "id": "1797535047749-6",
@@ -316,7 +322,8 @@
         "text": "What do you get when a curious moose tries to ride a little red bike? A very big mess, a very pink cake, and a very fun read. Join Milo on his town adventure in Oh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
         "status": "queued",
-        "createdAt": "2026-12-17T19:17:27.749Z"
+        "createdAt": "2026-12-17T19:17:27.749Z",
+        "draftDate": "2026-12-18"
       },
       {
         "id": "1797535047749-7",
@@ -324,7 +331,8 @@
         "text": "Me: I'm going to sleep early tonight.\nAlso me, at midnight: Let's just check what time the sun rises tomorrow.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-17T19:17:27.749Z"
+        "createdAt": "2026-12-17T19:17:27.749Z",
+        "draftDate": "2026-12-18"
       }
     ]
   },
