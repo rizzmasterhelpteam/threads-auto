@@ -443,6 +443,7 @@
     "style": "reading",
     "promotion": false,
     "book": null,
-    "requestedTopicTag": "Reading"
+    "requestedTopicTag": "Reading",
+    "publishedId": "18125142608048626"
   }
 }
