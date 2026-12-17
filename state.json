@@ -310,9 +310,12 @@
         "kind": "promotion",
         "text": "Milo the moose thinks a little red bike is a great idea. It isn't. But the baker's pink cake? That's a whole story. Oh, Moose! What Did You Do? is out now! https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
-        "status": "queued",
+        "status": "held-fact-check",
         "createdAt": "2026-12-07T11:48:48.094Z",
-        "draftDate": "2026-12-07"
+        "draftDate": "2026-12-07",
+        "issues": [
+          "Disclose authorship."
+        ]
       }
     ]
   },
