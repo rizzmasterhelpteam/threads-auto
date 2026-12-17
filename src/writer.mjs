@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { validateDraft } from './core.mjs';
+import { similar } from './strategy.mjs';
 
 export const WRITER_MODEL = 'deepseek/deepseek-v4-flash-0731';
 export const WRITER_PROVIDER = 'relace/fp4';
@@ -112,6 +113,7 @@ export async function writeEngagement(input, brand, options = {}) {
   const generated = await callWriter([
     { role: 'system', content: reference.voice + '\n' + reference.rules.join('\n') +
       '\nYou write for Jake West, a male children’s book author. He can contribute as an author or reader. His parenthood, teaching experience and other personal roles are unverified. For outbound engagement, prioritize open conversations among readers, indie authors, teachers, librarians, parents and caregivers about picture books, read-alouds, storytime, reading and publishing. General humor is eligible when it welcomes a contribution Jake can genuinely make. Omit any candidate if the root or target asks for answers from moms or another group Jake cannot speak for, including requests for firsthand parenting experience. Apply this to nested replies too. A parent asking everyone for picture-book recommendations is eligible. On Jake’s own posts, answer direct questions as the author or skip if they require experience he cannot claim.' +
+      '\nSkip comments that add only a generic reaction, engagement bait, or a recycled joke or pitch. Skip sensitive personal discussions involving health, hormones, mental health, pregnancy, or family distress. Never blame, insult or diagnose the author or their children, including in jokes. An outbound recommendation for Jake’s books needs a request that specifically fits children’s books, picture books, or read-alouds, or a direct question about a specific Jake West title. A general request for something funny, light, or new to read is not an invitation to pitch. If the conversation is a poor fit, omit the candidate.' +
       '\nReturn JSON {replies:[{contextId:string,text:string,bookAsin:string|null}]}. Use the supplied IDs. Skip irrelevant candidates by omitting them. Each reply must fit the actual comment and context. Keep it brief. Recommend our books only if asked or directly relevant to a request for recommendations. Use I wrote or my book for recommendations. Link only if the person explicitly asks for a link. Never claim personal experiences, household members, pets or purchases. Do not describe your own habits, routine, schedule, past events or medical conditions. In replies, use observations about the supplied conversation instead of generic first-person storytelling. Do not invent a different conversation.' },
     { role: 'user', content: JSON.stringify({
       candidates, books: brand.books.map(b => publicBook(b)),
@@ -136,10 +138,21 @@ export async function writeEngagement(input, brand, options = {}) {
     if (!book && /\b(?:my book|I wrote|my story)\b/i.test(text)) { held.push({ id: c.id, reason: 'Book claim without an identifiable book.' }); continue; }
     if (mentioned.length > 1) { held.push({ id: c.id, reason: 'Multiple book claims require separate review.' }); continue; }
     if (book) {
+      const conversation = c.context + '\n' + c.comment;
+      if (c.kind === 'outbound' &&
+          !/\b(?:picture books?|children['’]s (?:books?|stories)|kids['’]? (?:books?|stories)|(?:books?|stories) for (?:kids|children|toddlers)|read[- ]alouds?|storytime)\b/i.test(conversation) &&
+          !conversation.toLowerCase().includes(book.title.toLowerCase())) {
+        held.push({ id: c.id, reason: 'Book recommendation does not fit the outbound conversation.' });
+        continue;
+      }
       const checked = await checkBookDraft(text, book, { ...options, reply: true, context: c.context + '\n' + c.comment, allowLink: /\b(?:link|url)\b/i.test(c.comment) });
       if (!checked.factChecked) { held.push({ id: c.id, issues: checked.issues }); continue; }
       text = validateDraft({ action: 'publish', text: checked.text }, 'reply', brand);
     } else if (/https?:\/\//.test(text)) { held.push({ id: c.id, reason: 'Unrequested link.' }); continue; }
+    if ([...(input.recent || []), ...drafts.map(d => d.text)].some(previous => similar(previous, text))) {
+      held.push({ id: c.id, reason: 'Too similar to another reply.' });
+      continue;
+    }
     drafts.push({
       id: c.id, kind: c.kind, root: c.root, target: c.target, text,
       context: c.context, comment: c.comment, model: WRITER_MODEL, provider: WRITER_PROVIDER,

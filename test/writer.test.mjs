@@ -98,3 +98,22 @@ test('outbound audience filtering blocks moms-only roots and nested targets befo
   assert.deepEqual(result.drafts.map(c => c.id), ['open']);
   assert.deepEqual(JSON.parse(calls[0].messages[1].content).candidates.map(c => c.id), ['open']);
 });
+
+test('outbound book pitches to general readers and repeated replies are held', async () => {
+  const calls = [];
+  const root = 'https://www.threads.com/@reader/post/root';
+  const recent = ['The library hold always comes in right when all the others do.'];
+  const candidates = [
+    { id: 'pitch', comment: 'Anyone have a funny book recommendation?' },
+    { id: 'repeat', comment: 'All my library holds just came in.' },
+  ].map(c => ({ ...c, kind: 'outbound', context: 'General reading', root, target: root + '/' + c.id }));
+  const result = await writeEngagement({ candidates, recent }, brand, {
+    fetchImpl: responses([{ replies: [
+      { contextId: 'pitch', text: 'I wrote Oh, Moose! What Did You Do? if you want a laugh.', bookAsin: book.asin },
+      { contextId: 'repeat', text: recent[0], bookAsin: null },
+    ] }], calls),
+  });
+  assert.deepEqual(result.drafts, []);
+  assert.deepEqual(result.held.map(c => c.id), ['pitch', 'repeat']);
+  assert.equal(calls.length, 1);
+});
