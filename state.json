@@ -185,6 +185,16 @@
       "promotion": false,
       "book": null,
       "topicTag": "Writing Community"
+    },
+    {
+      "id": "18113563202525658",
+      "text": "What's the one book you wish you could read again for the first time?",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhCngn6lW-s",
+      "timestamp": "2026-12-17T07:14:29+0000",
+      "style": "question",
+      "promotion": false,
+      "book": null,
+      "topicTag": "Books"
     }
   ],
   "replies": [],
@@ -370,17 +380,7 @@
     "date": "2026-12-17",
     "target": 7
   },
-  "postDelayMinutes": 93,
-  "nextPostAt": 1797475328000,
-  "lastScheduledPostAt": 1797469748000,
-  "pending": {
-    "containerId": "17876593977663409",
-    "targetId": null,
-    "text": "What's the one book you wish you could read again for the first time?",
-    "timestamp": "2026-12-17T07:14:27.833Z",
-    "style": "question",
-    "promotion": false,
-    "book": null,
-    "publishedId": "18113563202525658"
-  }
+  "postDelayMinutes": 111,
+  "nextPostAt": 1797498329000,
+  "lastScheduledPostAt": 1797491669000
 }
