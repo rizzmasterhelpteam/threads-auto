@@ -195,6 +195,17 @@
       "promotion": false,
       "book": null,
       "topicTag": "Books"
+    },
+    {
+      "id": "18186583738429246",
+      "text": "Me walking into a room with total confidence, forgetting why I came in, and then pretending to look for something so I don't look crazy. The room knows. The room judges.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhD6Ri9GLTZ",
+      "timestamp": "2026-12-17T19:17:41+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Everyday Humor",
+      "topicTag": "Everyday Humor"
     }
   ],
   "replies": [],
@@ -413,18 +424,7 @@
     "date": "2026-12-18",
     "target": 8
   },
-  "postDelayMinutes": 111,
-  "nextPostAt": 1797498329000,
-  "lastScheduledPostAt": 1797491669000,
-  "pending": {
-    "containerId": "17876724549663409",
-    "targetId": null,
-    "text": "Me walking into a room with total confidence, forgetting why I came in, and then pretending to look for something so I don't look crazy. The room knows. The room judges.",
-    "timestamp": "2026-12-17T19:17:39.706Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Everyday Humor",
-    "publishedId": "18186583738429246"
-  }
+  "postDelayMinutes": 90,
+  "nextPostAt": 1797540461000,
+  "lastScheduledPostAt": 1797535061000
 }
