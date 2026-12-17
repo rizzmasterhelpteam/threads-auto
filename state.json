@@ -434,5 +434,15 @@
   },
   "postDelayMinutes": 90,
   "nextPostAt": 1797540461000,
-  "lastScheduledPostAt": 1797535061000
+  "lastScheduledPostAt": 1797535061000,
+  "pending": {
+    "containerId": "17876752428663409",
+    "targetId": null,
+    "text": "Kids' books are the only ones where the main character can cause absolute chaos and still be forgiven by the end. We could learn a lot from that.",
+    "timestamp": "2026-12-17T22:55:47.308Z",
+    "style": "reading",
+    "promotion": false,
+    "book": null,
+    "requestedTopicTag": "Reading"
+  }
 }
