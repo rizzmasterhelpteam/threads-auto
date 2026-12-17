@@ -68,15 +68,17 @@ test('engagement retains exact writer text and records provenance', async () => 
   assert.equal(events[1].cost, 0.0001);
 });
 
-test('book replies receive a factual check and empty rounds use no model calls', async () => {
+test('book recommendations include the approved link, receive a factual check and empty rounds use no model calls', async () => {
   const calls = [];
   const text = 'I wrote Oh, Moose! What Did You Do? Milo heads into town and gets into trouble on a tiny bike.';
   const result = await writeEngagement({ candidates: [{
     id: 'b', kind: 'reply', root: 'https://www.threads.com/@jake_west_real/post/root',
     target: 'https://www.threads.com/@reader/post/comment', context: 'Book recommendations', comment: 'Any funny animal picture books?',
   }] }, brand, {
-    fetchImpl: responses([{ replies: [{ contextId: 'b', text, bookAsin: book.asin }] }, { ok: true, issues: [] }], calls),
+    fetchImpl: responses([{ replies: [{ contextId: 'b', text, bookAsin: book.asin, recommendation: true }] }, { ok: true, issues: [] }], calls),
   });
+  assert.equal(result.drafts[0].text, text + ' ' + book.url);
+  assert.equal(JSON.parse(calls[1].messages[1].content).text, result.drafts[0].text);
   assert.equal(result.drafts[0].factChecked, true);
   assert.equal(calls.length, 2);
   assert.deepEqual(await writeEngagement({ candidates: [] }, brand), { drafts: [], held: [] });

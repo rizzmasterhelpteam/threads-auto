@@ -64,7 +64,7 @@ export function publicBook(book, includeEnding = false) {
   };
 }
 
-export async function checkBookDraft(draft, book, { reply = false, context = '', allowLink = false, includeEnding = false, onUsage, fetchImpl } = {}) {
+export async function checkBookDraft(draft, book, { reply = false, context = '', allowLink = false, requireLink = false, includeEnding = false, onUsage, fetchImpl } = {}) {
   const options = { onUsage, fetchImpl };
   const facts = publicBook(book, includeEnding);
   let text = draft;
@@ -78,6 +78,7 @@ export async function checkBookDraft(draft, book, { reply = false, context = '',
     const linksValid = links.every(link => allowLink && link.replace(/[).,!]+$/, '') === book.url);
     const issues = [...check.issues];
     if (!linksValid) issues.push('Remove unapproved or unrequested links.');
+    if (requireLink && !links.some(link => link.replace(/[).,!]+$/, '') === book.url)) issues.push('Include the approved Amazon link for this recommendation.');
     if (!reply && (!text.includes(book.title) || !text.includes(book.url))) issues.push('Include the approved title and link.');
     if (!reply && !/\b(?:my (?:picture )?book|I wrote|my story)\b/i.test(text)) issues.push('Disclose authorship.');
     if (book.asin === 'B0HQT9JHYK' && /\b(?:steal|steals|stole|stealing)\b.{0,45}\bcake\b/i.test(text)) issues.push('Milo lands in the cake after the bike mishap, rather than stealing it.');
@@ -114,7 +115,7 @@ export async function writeEngagement(input, brand, options = {}) {
     { role: 'system', content: reference.voice + '\n' + reference.rules.join('\n') +
       '\nYou write for Jake West, a male children’s book author. He can contribute as an author or reader. His parenthood, teaching experience and other personal roles are unverified. For outbound engagement, prioritize open conversations among readers, indie authors, teachers, librarians, parents and caregivers about picture books, read-alouds, storytime, reading and publishing. General humor is eligible when it welcomes a contribution Jake can genuinely make. Omit any candidate if the root or target asks for answers from moms or another group Jake cannot speak for, including requests for firsthand parenting experience. Apply this to nested replies too. A parent asking everyone for picture-book recommendations is eligible. On Jake’s own posts, answer direct questions as the author or skip if they require experience he cannot claim.' +
       '\nSkip comments that add only a generic reaction, engagement bait, or a recycled joke or pitch. Skip sensitive personal discussions involving health, hormones, mental health, pregnancy, or family distress. Never blame, insult or diagnose the author or their children, including in jokes. An outbound recommendation for Jake’s books needs a request that specifically fits children’s books, picture books, or read-alouds, or a direct question about a specific Jake West title. A general request for something funny, light, or new to read is not an invitation to pitch. If the conversation is a poor fit, omit the candidate.' +
-      '\nReturn JSON {replies:[{contextId:string,text:string,bookAsin:string|null}]}. Use the supplied IDs. Skip irrelevant candidates by omitting them. Each reply must fit the actual comment and context. Keep it brief. Recommend our books only if asked or directly relevant to a request for recommendations. Use I wrote or my book for recommendations. Link only if the person explicitly asks for a link. Never claim personal experiences, household members, pets or purchases. Do not describe your own habits, routine, schedule, past events or medical conditions. In replies, use observations about the supplied conversation instead of generic first-person storytelling. Do not invent a different conversation.' },
+      '\nReturn JSON {replies:[{contextId:string,text:string,bookAsin:string|null,recommendation:boolean}]}. Use the supplied IDs. Skip irrelevant candidates by omitting them. Each reply must fit the actual comment and context. Keep it brief. Recommend our books only if asked or directly relevant to a request for recommendations. For a recommendation or promotion, set recommendation to true, use I wrote or my book, and include that book’s exact approved Amazon URL. For a factual answer about a book, set recommendation to false and include a link only if asked. Never claim personal experiences, household members, pets or purchases. Do not describe your own habits, routine, schedule, past events or medical conditions. In replies, use observations about the supplied conversation instead of generic first-person storytelling. Do not invent a different conversation.' },
     { role: 'user', content: JSON.stringify({
       candidates, books: brand.books.map(b => publicBook(b)),
       references: reference.references, recent: input.recent || [],
@@ -145,7 +146,13 @@ export async function writeEngagement(input, brand, options = {}) {
         held.push({ id: c.id, reason: 'Book recommendation does not fit the outbound conversation.' });
         continue;
       }
-      const checked = await checkBookDraft(text, book, { ...options, reply: true, context: c.context + '\n' + c.comment, allowLink: /\b(?:link|url)\b/i.test(c.comment) });
+      const recommendation = reply.recommendation === true || (c.kind === 'outbound' && reply.recommendation !== false) ||
+        /\b(?:rec(?:s|ommendations?)?|suggestions?|recommend|suggest)\b/i.test(c.comment);
+      if (recommendation && !/https?:\/\//.test(text)) text += ' ' + book.url;
+      const checked = await checkBookDraft(text, book, {
+        ...options, reply: true, context: conversation, requireLink: recommendation,
+        allowLink: recommendation || /\b(?:link|url)\b/i.test(c.comment),
+      });
       if (!checked.factChecked) { held.push({ id: c.id, issues: checked.issues }); continue; }
       text = validateDraft({ action: 'publish', text: checked.text }, 'reply', brand);
     } else if (/https?:\/\//.test(text)) { held.push({ id: c.id, reason: 'Unrequested link.' }); continue; }
