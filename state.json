@@ -206,6 +206,17 @@
       "book": null,
       "requestedTopicTag": "Everyday Humor",
       "topicTag": "Everyday Humor"
+    },
+    {
+      "id": "18125142608048626",
+      "text": "Kids' books are the only ones where the main character can cause absolute chaos and still be forgiven by the end. We could learn a lot from that.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhETPBTI99O",
+      "timestamp": "2026-12-17T22:55:49+0000",
+      "style": "reading",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Reading",
+      "topicTag": "Reading"
     }
   ],
   "replies": [],
@@ -432,18 +443,7 @@
     "date": "2026-12-18",
     "target": 8
   },
-  "postDelayMinutes": 90,
-  "nextPostAt": 1797540461000,
-  "lastScheduledPostAt": 1797535061000,
-  "pending": {
-    "containerId": "17876752428663409",
-    "targetId": null,
-    "text": "Kids' books are the only ones where the main character can cause absolute chaos and still be forgiven by the end. We could learn a lot from that.",
-    "timestamp": "2026-12-17T22:55:47.308Z",
-    "style": "reading",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Reading",
-    "publishedId": "18125142608048626"
-  }
+  "postDelayMinutes": 93,
+  "nextPostAt": 1797553729000,
+  "lastScheduledPostAt": 1797548149000
 }
