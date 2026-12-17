@@ -301,7 +301,7 @@
         "kind": "question",
         "text": "What's the one book you wish you could read again for the first time?",
         "bookAsin": null,
-        "status": "queued",
+        "status": "published",
         "createdAt": "2026-12-07T11:48:48.094Z",
         "draftDate": "2026-12-07"
       },
