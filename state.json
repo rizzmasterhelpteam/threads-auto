@@ -415,5 +415,15 @@
   },
   "postDelayMinutes": 111,
   "nextPostAt": 1797498329000,
-  "lastScheduledPostAt": 1797491669000
+  "lastScheduledPostAt": 1797491669000,
+  "pending": {
+    "containerId": "17876724549663409",
+    "targetId": null,
+    "text": "Me walking into a room with total confidence, forgetting why I came in, and then pretending to look for something so I don't look crazy. The room knows. The room judges.",
+    "timestamp": "2026-12-17T19:17:39.706Z",
+    "style": "everyday",
+    "promotion": false,
+    "book": null,
+    "requestedTopicTag": "Everyday Humor"
+  }
 }
