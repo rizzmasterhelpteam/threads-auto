@@ -217,6 +217,17 @@
       "book": null,
       "requestedTopicTag": "Reading",
       "topicTag": "Reading"
+    },
+    {
+      "id": "18102953645403405",
+      "text": "I've mastered the art of looking busy. I open a spreadsheet, squint at it, and nod. Ten minutes later I realize I've been looking at the same column the whole time.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhEn4_LFfLZ",
+      "timestamp": "2026-12-18T01:56:17+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Everyday Humor",
+      "topicTag": "Everyday Humor"
     }
   ],
   "replies": [],
@@ -443,18 +454,7 @@
     "date": "2026-12-18",
     "target": 8
   },
-  "postDelayMinutes": 93,
-  "nextPostAt": 1797553729000,
-  "lastScheduledPostAt": 1797548149000,
-  "pending": {
-    "containerId": "17876776494663409",
-    "targetId": null,
-    "text": "I've mastered the art of looking busy. I open a spreadsheet, squint at it, and nod. Ten minutes later I realize I've been looking at the same column the whole time.",
-    "timestamp": "2026-12-18T01:56:15.731Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Everyday Humor",
-    "publishedId": "18102953645403405"
-  }
+  "postDelayMinutes": 109,
+  "nextPostAt": 1797565517000,
+  "lastScheduledPostAt": 1797558977000
 }
