@@ -445,5 +445,15 @@
   },
   "postDelayMinutes": 93,
   "nextPostAt": 1797553729000,
-  "lastScheduledPostAt": 1797548149000
+  "lastScheduledPostAt": 1797548149000,
+  "pending": {
+    "containerId": "17876776494663409",
+    "targetId": null,
+    "text": "I've mastered the art of looking busy. I open a spreadsheet, squint at it, and nod. Ten minutes later I realize I've been looking at the same column the whole time.",
+    "timestamp": "2026-12-18T01:56:15.731Z",
+    "style": "everyday",
+    "promotion": false,
+    "book": null,
+    "requestedTopicTag": "Everyday Humor"
+  }
 }
