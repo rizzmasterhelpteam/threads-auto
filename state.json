@@ -376,9 +376,12 @@
         "kind": "promotion",
         "text": "What do you get when a curious moose tries to ride a little red bike? A very big mess, a very pink cake, and a very fun read. Join Milo on his town adventure in Oh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
-        "status": "queued",
+        "status": "held-fact-check",
         "createdAt": "2026-12-17T19:17:27.749Z",
-        "draftDate": "2026-12-18"
+        "draftDate": "2026-12-18",
+        "issues": [
+          "Dash separator rejected; use ordinary punctuation."
+        ]
       },
       {
         "id": "1797535047749-7",
