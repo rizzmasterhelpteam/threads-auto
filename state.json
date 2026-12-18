@@ -228,6 +228,17 @@
       "book": null,
       "requestedTopicTag": "Everyday Humor",
       "topicTag": "Everyday Humor"
+    },
+    {
+      "id": "18363844444174836",
+      "text": "Writing for kids means your first draft gets read by someone who has no idea what foreshadowing is, but can spot a boring page from across the room. They don't care about your themes. They just want to know when the moose comes back.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhFQG4VFUG9",
+      "timestamp": "2026-12-18T07:47:43+0000",
+      "style": "author",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Writing Community",
+      "topicTag": "Writing Community"
     }
   ],
   "replies": [],
@@ -454,18 +465,7 @@
     "date": "2026-12-18",
     "target": 8
   },
-  "postDelayMinutes": 109,
-  "nextPostAt": 1797565517000,
-  "lastScheduledPostAt": 1797558977000,
-  "pending": {
-    "containerId": "17876827278663409",
-    "targetId": null,
-    "text": "Writing for kids means your first draft gets read by someone who has no idea what foreshadowing is, but can spot a boring page from across the room. They don't care about your themes. They just want to know when the moose comes back.",
-    "timestamp": "2026-12-18T07:47:41.541Z",
-    "style": "author",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Writing Community",
-    "publishedId": "18363844444174836"
-  }
+  "postDelayMinutes": 79,
+  "nextPostAt": 1797584803000,
+  "lastScheduledPostAt": 1797580063000
 }
