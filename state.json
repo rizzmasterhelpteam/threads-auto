@@ -456,5 +456,15 @@
   },
   "postDelayMinutes": 109,
   "nextPostAt": 1797565517000,
-  "lastScheduledPostAt": 1797558977000
+  "lastScheduledPostAt": 1797558977000,
+  "pending": {
+    "containerId": "17876827278663409",
+    "targetId": null,
+    "text": "Writing for kids means your first draft gets read by someone who has no idea what foreshadowing is, but can spot a boring page from across the room. They don't care about your themes. They just want to know when the moose comes back.",
+    "timestamp": "2026-12-18T07:47:41.541Z",
+    "style": "author",
+    "promotion": false,
+    "book": null,
+    "requestedTopicTag": "Writing Community"
+  }
 }
