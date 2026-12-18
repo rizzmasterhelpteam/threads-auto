@@ -374,7 +374,7 @@
         "kind": "everyday",
         "text": "Me: I'm going to sleep early tonight.\nAlso me, at midnight: Let's just check what time the sun rises tomorrow.",
         "bookAsin": null,
-        "status": "queued",
+        "status": "retired-time-sensitive",
         "createdAt": "2026-12-17T19:17:27.749Z",
         "draftDate": "2026-12-18"
       }
@@ -473,8 +473,8 @@
   ],
   "aiRetryAfter": null,
   "dailyPlan": {
-    "date": "2026-12-18",
-    "target": 8
+    "date": "2026-12-19",
+    "target": 6
   },
   "postDelayMinutes": 81,
   "nextPostAt": 1797608963000,
