@@ -283,6 +283,17 @@
       "book": null,
       "requestedTopicTag": "Everyday Humor",
       "topicTag": "Everyday Humor"
+    },
+    {
+      "id": "17986347060136128",
+      "text": "My reading position is a direct reflection of how good the book is. Slouched on the couch means it's fine. Hanging off the edge of the bed with one eye on the page means I've forgotten what sleep is.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhI5bWbCSVm",
+      "timestamp": "2026-12-19T17:46:30+0000",
+      "style": "reading",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Reading",
+      "topicTag": "Reading"
     }
   ],
   "replies": [],
@@ -523,18 +534,7 @@
     "date": "2026-12-19",
     "target": 6
   },
-  "postDelayMinutes": 106,
-  "nextPostAt": 1797693102000,
-  "lastScheduledPostAt": 1797686742000,
-  "pending": {
-    "containerId": "17877184518663409",
-    "targetId": null,
-    "text": "My reading position is a direct reflection of how good the book is. Slouched on the couch means it's fine. Hanging off the edge of the bed with one eye on the page means I've forgotten what sleep is.",
-    "timestamp": "2026-12-19T17:46:28.483Z",
-    "style": "reading",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Reading",
-    "publishedId": "17986347060136128"
-  }
+  "postDelayMinutes": 115,
+  "nextPostAt": 1797709290000,
+  "lastScheduledPostAt": 1797702390000
 }
