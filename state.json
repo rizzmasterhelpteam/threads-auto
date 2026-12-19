@@ -305,6 +305,17 @@
       "book": null,
       "requestedTopicTag": "Everyday Humor",
       "topicTag": "Everyday Humor"
+    },
+    {
+      "id": "17997211503078573",
+      "text": "The best part of writing for kids is that they don't care about your themes. They just want to know if the moose gets into more trouble. Keeps me honest.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhJgzNciciJ",
+      "timestamp": "2026-12-19T23:30:32+0000",
+      "style": "author",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Writing Community",
+      "topicTag": "Writing Community"
     }
   ],
   "replies": [],
@@ -545,18 +556,7 @@
     "date": "2026-12-20",
     "target": 8
   },
-  "postDelayMinutes": 70,
-  "nextPostAt": 1797716858000,
-  "lastScheduledPostAt": 1797712658000,
-  "pending": {
-    "containerId": "17877242358663409",
-    "targetId": null,
-    "text": "The best part of writing for kids is that they don't care about your themes. They just want to know if the moose gets into more trouble. Keeps me honest.",
-    "timestamp": "2026-12-19T23:30:31.145Z",
-    "style": "author",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Writing Community",
-    "publishedId": "17997211503078573"
-  }
+  "postDelayMinutes": 63,
+  "nextPostAt": 1797726812000,
+  "lastScheduledPostAt": 1797723032000
 }
