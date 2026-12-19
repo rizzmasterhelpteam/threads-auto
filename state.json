@@ -373,7 +373,7 @@
         "kind": "reading",
         "text": "My reading position is a direct reflection of how good the book is. Slouched on the couch means it's fine. Hanging off the edge of the bed with one eye on the page means I've forgotten what sleep is.",
         "bookAsin": null,
-        "status": "queued",
+        "status": "published",
         "createdAt": "2026-12-19T01:54:54.170Z",
         "draftDate": "2026-12-19"
       },
