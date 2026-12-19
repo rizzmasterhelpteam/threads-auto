@@ -531,8 +531,8 @@
   ],
   "aiRetryAfter": null,
   "dailyPlan": {
-    "date": "2026-12-19",
-    "target": 6
+    "date": "2026-12-20",
+    "target": 8
   },
   "postDelayMinutes": 115,
   "nextPostAt": 1797709290000,
