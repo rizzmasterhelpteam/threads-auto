@@ -294,6 +294,17 @@
       "book": null,
       "requestedTopicTag": "Reading",
       "topicTag": "Reading"
+    },
+    {
+      "id": "18076941332495715",
+      "text": "I found a hair tie on the floor and for a solid three minutes I was convinced it was a worm. I'm not saying I screamed, but I'm also not saying I didn't.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhJNA1pCe_l",
+      "timestamp": "2026-12-19T20:37:38+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Everyday Humor",
+      "topicTag": "Everyday Humor"
     }
   ],
   "replies": [],
@@ -534,18 +545,7 @@
     "date": "2026-12-20",
     "target": 8
   },
-  "postDelayMinutes": 115,
-  "nextPostAt": 1797709290000,
-  "lastScheduledPostAt": 1797702390000,
-  "pending": {
-    "containerId": "17877216036663409",
-    "targetId": null,
-    "text": "I found a hair tie on the floor and for a solid three minutes I was convinced it was a worm. I'm not saying I screamed, but I'm also not saying I didn't.",
-    "timestamp": "2026-12-19T20:37:36.866Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Everyday Humor",
-    "publishedId": "18076941332495715"
-  }
+  "postDelayMinutes": 70,
+  "nextPostAt": 1797716858000,
+  "lastScheduledPostAt": 1797712658000
 }
