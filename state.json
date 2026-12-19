@@ -534,6 +534,7 @@
     "style": "reading",
     "promotion": false,
     "book": null,
-    "requestedTopicTag": "Reading"
+    "requestedTopicTag": "Reading",
+    "publishedId": "17986347060136128"
   }
 }
