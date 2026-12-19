@@ -503,5 +503,15 @@
   },
   "postDelayMinutes": 109,
   "nextPostAt": 1797627863000,
-  "lastScheduledPostAt": 1797621323000
+  "lastScheduledPostAt": 1797621323000,
+  "pending": {
+    "containerId": "17877068277663409",
+    "targetId": null,
+    "text": "I bought a plant and named it Fern. Now when it droops I say 'Fern's having a rough day' and water it. We're both pretending that's a personality.",
+    "timestamp": "2026-12-19T07:22:13.113Z",
+    "style": "everyday",
+    "promotion": false,
+    "book": null,
+    "requestedTopicTag": "Everyday Humor"
+  }
 }
