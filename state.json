@@ -313,84 +313,57 @@
     "completed": []
   },
   "queue": {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "model": "deepseek/deepseek-v4-flash-0731",
     "provider": "relace/fp4",
     "posts": [
       {
-        "id": "1797535047749-0",
+        "id": "1797645294170-0",
         "kind": "everyday",
-        "text": "Me walking into a room with total confidence, forgetting why I came in, and then pretending to look for something so I don't look crazy. The room knows. The room judges.",
+        "text": "I bought a plant and named it Fern. Now when it droops I say 'Fern's having a rough day' and water it. We're both pretending that's a personality.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-17T19:17:27.749Z",
-        "draftDate": "2026-12-18"
+        "status": "queued",
+        "createdAt": "2026-12-19T01:54:54.170Z"
       },
       {
-        "id": "1797535047749-1",
+        "id": "1797645294170-1",
+        "kind": "everyday",
+        "text": "That moment when you're in a meeting and realize you've been nodding along for five minutes with no idea what anyone said. You're just a bobblehead with a deadline.",
+        "bookAsin": null,
+        "status": "queued",
+        "createdAt": "2026-12-19T01:54:54.170Z"
+      },
+      {
+        "id": "1797645294170-2",
         "kind": "reading",
-        "text": "Kids' books are the only ones where the main character can cause absolute chaos and still be forgiven by the end. We could learn a lot from that.",
+        "text": "My reading position is a direct reflection of how good the book is. Slouched on the couch means it's fine. Hanging off the edge of the bed with one eye on the page means I've forgotten what sleep is.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-17T19:17:27.749Z",
-        "draftDate": "2026-12-18"
+        "status": "queued",
+        "createdAt": "2026-12-19T01:54:54.170Z"
       },
       {
-        "id": "1797535047749-2",
+        "id": "1797645294170-3",
         "kind": "everyday",
-        "text": "I've mastered the art of looking busy. I open a spreadsheet, squint at it, and nod. Ten minutes later I realize I've been looking at the same column the whole time.",
+        "text": "I found a hair tie on the floor and for a solid three minutes I was convinced it was a worm. I'm not saying I screamed, but I'm also not saying I didn't.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-17T19:17:27.749Z",
-        "draftDate": "2026-12-18"
+        "status": "queued",
+        "createdAt": "2026-12-19T01:54:54.170Z"
       },
       {
-        "id": "1797535047749-3",
+        "id": "1797645294170-4",
         "kind": "author",
-        "text": "Writing for kids means your first draft gets read by someone who has no idea what foreshadowing is, but can spot a boring page from across the room. They don't care about your themes. They just want to know when the moose comes back.",
+        "text": "The best part of writing for kids is that they don't care about your themes. They just want to know if the moose gets into more trouble. Keeps me honest.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-17T19:17:27.749Z",
-        "draftDate": "2026-12-18"
+        "status": "queued",
+        "createdAt": "2026-12-19T01:54:54.170Z"
       },
       {
-        "id": "1797535047749-4",
-        "kind": "everyday",
-        "text": "The treadmill goes up to 12 but I'm at 2, holding the handles like it's a roller coaster. Every run is basically a fast walk I could do with a sandwich in my hand.",
-        "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-17T19:17:27.749Z",
-        "draftDate": "2026-12-18"
-      },
-      {
-        "id": "1797535047749-5",
-        "kind": "question",
-        "text": "What's the one character in a kids' book you think would be the worst roommate? Mine's that pigeon who never gets what he wants, because he'd just scream about buses all day.",
-        "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-17T19:17:27.749Z",
-        "draftDate": "2026-12-18"
-      },
-      {
-        "id": "1797535047749-6",
+        "id": "1797645294170-5",
         "kind": "promotion",
-        "text": "What do you get when a curious moose tries to ride a little red bike? A very big mess, a very pink cake, and a very fun read. Join Milo on his town adventure in Oh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
+        "text": "Meet Milo. He's a curious moose with a talent for finding trouble. But even when he lands in a pink cake, he's still the best kind of friend.\n\nOh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
-        "status": "held-fact-check",
-        "createdAt": "2026-12-17T19:17:27.749Z",
-        "draftDate": "2026-12-18",
-        "issues": [
-          "Dash separator rejected; use ordinary punctuation."
-        ]
-      },
-      {
-        "id": "1797535047749-7",
-        "kind": "everyday",
-        "text": "Me: I'm going to sleep early tonight.\nAlso me, at midnight: Let's just check what time the sun rises tomorrow.",
-        "bookAsin": null,
-        "status": "retired-time-sensitive",
-        "createdAt": "2026-12-17T19:17:27.749Z",
-        "draftDate": "2026-12-18"
+        "status": "queued",
+        "createdAt": "2026-12-19T01:54:54.170Z"
       }
     ]
   },
