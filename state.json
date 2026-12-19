@@ -323,7 +323,8 @@
         "text": "I bought a plant and named it Fern. Now when it droops I say 'Fern's having a rough day' and water it. We're both pretending that's a personality.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-19T01:54:54.170Z"
+        "createdAt": "2026-12-19T01:54:54.170Z",
+        "draftDate": "2026-12-19"
       },
       {
         "id": "1797645294170-1",
@@ -331,7 +332,8 @@
         "text": "That moment when you're in a meeting and realize you've been nodding along for five minutes with no idea what anyone said. You're just a bobblehead with a deadline.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-19T01:54:54.170Z"
+        "createdAt": "2026-12-19T01:54:54.170Z",
+        "draftDate": "2026-12-19"
       },
       {
         "id": "1797645294170-2",
@@ -339,7 +341,8 @@
         "text": "My reading position is a direct reflection of how good the book is. Slouched on the couch means it's fine. Hanging off the edge of the bed with one eye on the page means I've forgotten what sleep is.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-19T01:54:54.170Z"
+        "createdAt": "2026-12-19T01:54:54.170Z",
+        "draftDate": "2026-12-19"
       },
       {
         "id": "1797645294170-3",
@@ -347,7 +350,8 @@
         "text": "I found a hair tie on the floor and for a solid three minutes I was convinced it was a worm. I'm not saying I screamed, but I'm also not saying I didn't.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-19T01:54:54.170Z"
+        "createdAt": "2026-12-19T01:54:54.170Z",
+        "draftDate": "2026-12-19"
       },
       {
         "id": "1797645294170-4",
@@ -355,7 +359,8 @@
         "text": "The best part of writing for kids is that they don't care about your themes. They just want to know if the moose gets into more trouble. Keeps me honest.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-19T01:54:54.170Z"
+        "createdAt": "2026-12-19T01:54:54.170Z",
+        "draftDate": "2026-12-19"
       },
       {
         "id": "1797645294170-5",
@@ -363,7 +368,8 @@
         "text": "Meet Milo. He's a curious moose with a talent for finding trouble. But even when he lands in a pink cake, he's still the best kind of friend.\n\nOh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
         "status": "queued",
-        "createdAt": "2026-12-19T01:54:54.170Z"
+        "createdAt": "2026-12-19T01:54:54.170Z",
+        "draftDate": "2026-12-19"
       }
     ]
   },
