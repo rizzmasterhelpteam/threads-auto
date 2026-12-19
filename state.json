@@ -261,6 +261,17 @@
       "book": null,
       "requestedTopicTag": "Books",
       "topicTag": "Books"
+    },
+    {
+      "id": "17927835885224618",
+      "text": "I bought a plant and named it Fern. Now when it droops I say 'Fern's having a rough day' and water it. We're both pretending that's a personality.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhHx_PKnAoP",
+      "timestamp": "2026-12-19T07:22:14+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Everyday Humor",
+      "topicTag": "Everyday Humor"
     }
   ],
   "replies": [],
@@ -501,18 +512,7 @@
     "date": "2026-12-19",
     "target": 6
   },
-  "postDelayMinutes": 109,
-  "nextPostAt": 1797627863000,
-  "lastScheduledPostAt": 1797621323000,
-  "pending": {
-    "containerId": "17877068277663409",
-    "targetId": null,
-    "text": "I bought a plant and named it Fern. Now when it droops I say 'Fern's having a rough day' and water it. We're both pretending that's a personality.",
-    "timestamp": "2026-12-19T07:22:13.113Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Everyday Humor",
-    "publishedId": "17927835885224618"
-  }
+  "postDelayMinutes": 97,
+  "nextPostAt": 1797670754000,
+  "lastScheduledPostAt": 1797664934000
 }
