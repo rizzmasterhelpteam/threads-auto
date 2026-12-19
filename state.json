@@ -525,5 +525,15 @@
   },
   "postDelayMinutes": 106,
   "nextPostAt": 1797693102000,
-  "lastScheduledPostAt": 1797686742000
+  "lastScheduledPostAt": 1797686742000,
+  "pending": {
+    "containerId": "17877184518663409",
+    "targetId": null,
+    "text": "My reading position is a direct reflection of how good the book is. Slouched on the couch means it's fine. Hanging off the edge of the bed with one eye on the page means I've forgotten what sleep is.",
+    "timestamp": "2026-12-19T17:46:28.483Z",
+    "style": "reading",
+    "promotion": false,
+    "book": null,
+    "requestedTopicTag": "Reading"
+  }
 }
