@@ -641,5 +641,15 @@
   },
   "postDelayMinutes": 108,
   "nextPostAt": 1797799477000,
-  "lastScheduledPostAt": 1797792997000
+  "lastScheduledPostAt": 1797792997000,
+  "pending": {
+    "containerId": "17877495681663409",
+    "targetId": null,
+    "text": "The universal sign of a big week: you look at the calendar and start making deals with yourself. If I get through Tuesday, I'll eat a cookie for breakfast.",
+    "timestamp": "2026-12-20T22:19:08.264Z",
+    "style": "everyday",
+    "promotion": false,
+    "book": null,
+    "requestedTopicTag": "Everyday Humor"
+  }
 }
