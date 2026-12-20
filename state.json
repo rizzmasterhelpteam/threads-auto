@@ -565,6 +565,14 @@
       "cost": 0.00007658,
       "input": 383,
       "output": 164
+    },
+    {
+      "timestamp": "2026-12-20T02:21:14.038Z",
+      "model": "deepseek/deepseek-v4-flash-0731",
+      "provider": "Relace",
+      "cost": 0.00006594,
+      "input": 461,
+      "output": 10
     }
   ],
   "aiRetryAfter": null,
