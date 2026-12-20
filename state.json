@@ -316,6 +316,17 @@
       "book": null,
       "requestedTopicTag": "Writing Community",
       "topicTag": "Writing Community"
+    },
+    {
+      "id": "18431448958154762",
+      "text": "I put my socks on before my pants this morning and now I'm not sure I'm ready for the day. It's like a personality reset.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhKear9nPfX",
+      "timestamp": "2026-12-20T08:28:57+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Everyday Humor",
+      "topicTag": "Everyday Humor"
     }
   ],
   "replies": [],
@@ -598,18 +609,7 @@
     "date": "2026-12-20",
     "target": 8
   },
-  "postDelayMinutes": 63,
-  "nextPostAt": 1797726812000,
-  "lastScheduledPostAt": 1797723032000,
-  "pending": {
-    "containerId": "17877332583663409",
-    "targetId": null,
-    "text": "I put my socks on before my pants this morning and now I'm not sure I'm ready for the day. It's like a personality reset.",
-    "timestamp": "2026-12-20T08:28:55.539Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Everyday Humor",
-    "publishedId": "18431448958154762"
-  }
+  "postDelayMinutes": 95,
+  "nextPostAt": 1797761037000,
+  "lastScheduledPostAt": 1797755337000
 }
