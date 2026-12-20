@@ -639,6 +639,7 @@
     "style": "reading",
     "promotion": false,
     "book": null,
-    "requestedTopicTag": "Reading"
+    "requestedTopicTag": "Reading",
+    "publishedId": "18126085909952209"
   }
 }
