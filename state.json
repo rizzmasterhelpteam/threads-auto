@@ -368,66 +368,73 @@
     "completed": []
   },
   "queue": {
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "model": "deepseek/deepseek-v4-flash-0731",
     "provider": "relace/fp4",
     "posts": [
       {
-        "id": "1797645294170-0",
+        "id": "1797755325209-0",
         "kind": "everyday",
-        "text": "I bought a plant and named it Fern. Now when it droops I say 'Fern's having a rough day' and water it. We're both pretending that's a personality.",
+        "text": "I put my socks on before my pants this morning and now I'm not sure I'm ready for the day. It's like a personality reset.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-19T01:54:54.170Z",
-        "draftDate": "2026-12-19"
+        "status": "queued",
+        "createdAt": "2026-12-20T08:28:45.209Z"
       },
       {
-        "id": "1797645294170-1",
+        "id": "1797755325209-1",
         "kind": "everyday",
-        "text": "That moment when you're in a meeting and realize you've been nodding along for five minutes with no idea what anyone said. You're just a bobblehead with a deadline.",
+        "text": "I organized my desk, and now I can't find anything. I knew where everything was when it was chaos.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-19T01:54:54.170Z",
-        "draftDate": "2026-12-19"
+        "status": "queued",
+        "createdAt": "2026-12-20T08:28:45.209Z"
       },
       {
-        "id": "1797645294170-2",
+        "id": "1797755325209-2",
         "kind": "reading",
-        "text": "My reading position is a direct reflection of how good the book is. Slouched on the couch means it's fine. Hanging off the edge of the bed with one eye on the page means I've forgotten what sleep is.",
+        "text": "Reading a picture book out loud is the only time I nail the voices for every character except the main one. The moose sounds like my uncle.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-19T01:54:54.170Z",
-        "draftDate": "2026-12-19"
+        "status": "queued",
+        "createdAt": "2026-12-20T08:28:45.209Z"
       },
       {
-        "id": "1797645294170-3",
+        "id": "1797755325209-3",
         "kind": "everyday",
-        "text": "I found a hair tie on the floor and for a solid three minutes I was convinced it was a worm. I'm not saying I screamed, but I'm also not saying I didn't.",
+        "text": "The universal sign of a big week: you look at the calendar and start making deals with yourself. If I get through Tuesday, I'll eat a cookie for breakfast.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-19T01:54:54.170Z",
-        "draftDate": "2026-12-19"
+        "status": "queued",
+        "createdAt": "2026-12-20T08:28:45.209Z"
       },
       {
-        "id": "1797645294170-4",
+        "id": "1797755325209-4",
         "kind": "author",
-        "text": "The best part of writing for kids is that they don't care about your themes. They just want to know if the moose gets into more trouble. Keeps me honest.",
+        "text": "Writing for kids is the only job where you get notes like 'make the moose funnier' and you know exactly what to do. No meeting required.",
         "bookAsin": null,
-        "status": "published",
-        "createdAt": "2026-12-19T01:54:54.170Z",
-        "draftDate": "2026-12-19"
+        "status": "queued",
+        "createdAt": "2026-12-20T08:28:45.209Z"
       },
       {
-        "id": "1797645294170-5",
+        "id": "1797755325209-5",
+        "kind": "question",
+        "text": "What's the one picture book you still remember from when you were little? Mine involved a moose, but I won't say which one.",
+        "bookAsin": null,
+        "status": "queued",
+        "createdAt": "2026-12-20T08:28:45.209Z"
+      },
+      {
+        "id": "1797755325209-6",
         "kind": "promotion",
-        "text": "Meet Milo. He's a curious moose with a talent for finding trouble. But even when he lands in a pink cake, he's still the best kind of friend.\n\nOh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
+        "text": "If you've ever wondered what happens when a zoo moose takes a little red bike for a spin, wonder no more. Oh, Moose! What Did You Do? is full of cake, hats, and one very confused moose. https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
-        "status": "held-fact-check",
-        "createdAt": "2026-12-19T01:54:54.170Z",
-        "draftDate": "2026-12-19",
-        "issues": [
-          "Disclose authorship."
-        ]
+        "status": "queued",
+        "createdAt": "2026-12-20T08:28:45.209Z"
+      },
+      {
+        "id": "1797755325209-7",
+        "kind": "everyday",
+        "text": "My headphones are the only thing I never lose, because they're always around my neck. I just forget they're there and panic for ten minutes.",
+        "bookAsin": null,
+        "status": "queued",
+        "createdAt": "2026-12-20T08:28:45.209Z"
       }
     ]
   },
