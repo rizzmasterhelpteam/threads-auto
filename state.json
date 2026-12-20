@@ -600,5 +600,15 @@
   },
   "postDelayMinutes": 63,
   "nextPostAt": 1797726812000,
-  "lastScheduledPostAt": 1797723032000
+  "lastScheduledPostAt": 1797723032000,
+  "pending": {
+    "containerId": "17877332583663409",
+    "targetId": null,
+    "text": "I put my socks on before my pants this morning and now I'm not sure I'm ready for the day. It's like a personality reset.",
+    "timestamp": "2026-12-20T08:28:55.539Z",
+    "style": "everyday",
+    "promotion": false,
+    "book": null,
+    "requestedTopicTag": "Everyday Humor"
+  }
 }
