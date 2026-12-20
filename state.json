@@ -422,9 +422,12 @@
         "kind": "promotion",
         "text": "Meet Milo. He's a curious moose with a talent for finding trouble. But even when he lands in a pink cake, he's still the best kind of friend.\n\nOh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
-        "status": "queued",
+        "status": "held-fact-check",
         "createdAt": "2026-12-19T01:54:54.170Z",
-        "draftDate": "2026-12-19"
+        "draftDate": "2026-12-19",
+        "issues": [
+          "Disclose authorship."
+        ]
       }
     ]
   },
