@@ -389,7 +389,8 @@
         "text": "I put my socks on before my pants this morning and now I'm not sure I'm ready for the day. It's like a personality reset.",
         "bookAsin": null,
         "status": "published",
-        "createdAt": "2026-12-20T08:28:45.209Z"
+        "createdAt": "2026-12-20T08:28:45.209Z",
+        "draftDate": "2026-12-20"
       },
       {
         "id": "1797755325209-1",
@@ -397,7 +398,8 @@
         "text": "I organized my desk, and now I can't find anything. I knew where everything was when it was chaos.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-20T08:28:45.209Z"
+        "createdAt": "2026-12-20T08:28:45.209Z",
+        "draftDate": "2026-12-20"
       },
       {
         "id": "1797755325209-2",
@@ -405,7 +407,8 @@
         "text": "Reading a picture book out loud is the only time I nail the voices for every character except the main one. The moose sounds like my uncle.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-20T08:28:45.209Z"
+        "createdAt": "2026-12-20T08:28:45.209Z",
+        "draftDate": "2026-12-20"
       },
       {
         "id": "1797755325209-3",
@@ -413,7 +416,8 @@
         "text": "The universal sign of a big week: you look at the calendar and start making deals with yourself. If I get through Tuesday, I'll eat a cookie for breakfast.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-20T08:28:45.209Z"
+        "createdAt": "2026-12-20T08:28:45.209Z",
+        "draftDate": "2026-12-20"
       },
       {
         "id": "1797755325209-4",
@@ -421,7 +425,8 @@
         "text": "Writing for kids is the only job where you get notes like 'make the moose funnier' and you know exactly what to do. No meeting required.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-20T08:28:45.209Z"
+        "createdAt": "2026-12-20T08:28:45.209Z",
+        "draftDate": "2026-12-20"
       },
       {
         "id": "1797755325209-5",
@@ -429,7 +434,8 @@
         "text": "What's the one picture book you still remember from when you were little? Mine involved a moose, but I won't say which one.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-20T08:28:45.209Z"
+        "createdAt": "2026-12-20T08:28:45.209Z",
+        "draftDate": "2026-12-20"
       },
       {
         "id": "1797755325209-6",
@@ -437,7 +443,8 @@
         "text": "If you've ever wondered what happens when a zoo moose takes a little red bike for a spin, wonder no more. Oh, Moose! What Did You Do? is full of cake, hats, and one very confused moose. https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
         "status": "queued",
-        "createdAt": "2026-12-20T08:28:45.209Z"
+        "createdAt": "2026-12-20T08:28:45.209Z",
+        "draftDate": "2026-12-20"
       },
       {
         "id": "1797755325209-7",
@@ -445,7 +452,8 @@
         "text": "My headphones are the only thing I never lose, because they're always around my neck. I just forget they're there and panic for ten minutes.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-20T08:28:45.209Z"
+        "createdAt": "2026-12-20T08:28:45.209Z",
+        "draftDate": "2026-12-20"
       }
     ]
   },
