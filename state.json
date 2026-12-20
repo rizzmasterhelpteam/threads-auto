@@ -349,6 +349,17 @@
       "book": null,
       "requestedTopicTag": "Reading",
       "topicTag": "Reading"
+    },
+    {
+      "id": "18098527850671134",
+      "text": "The universal sign of a big week: you look at the calendar and start making deals with yourself. If I get through Tuesday, I'll eat a cookie for breakfast.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhL9bNHH_Gj",
+      "timestamp": "2026-12-20T22:19:09+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Everyday Humor",
+      "topicTag": "Everyday Humor"
     }
   ],
   "replies": [],
@@ -639,18 +650,7 @@
     "date": "2026-12-21",
     "target": 6
   },
-  "postDelayMinutes": 108,
-  "nextPostAt": 1797799477000,
-  "lastScheduledPostAt": 1797792997000,
-  "pending": {
-    "containerId": "17877495681663409",
-    "targetId": null,
-    "text": "The universal sign of a big week: you look at the calendar and start making deals with yourself. If I get through Tuesday, I'll eat a cookie for breakfast.",
-    "timestamp": "2026-12-20T22:19:08.264Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Everyday Humor",
-    "publishedId": "18098527850671134"
-  }
+  "postDelayMinutes": 75,
+  "nextPostAt": 1797809649000,
+  "lastScheduledPostAt": 1797805149000
 }
