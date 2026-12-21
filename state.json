@@ -701,5 +701,15 @@
   },
   "postDelayMinutes": 111,
   "nextPostAt": 1797845021000,
-  "lastScheduledPostAt": 1797838361000
+  "lastScheduledPostAt": 1797838361000,
+  "pending": {
+    "containerId": "17877687195663409",
+    "targetId": null,
+    "text": "My headphones are the only thing I never lose, because they're always around my neck. I just forget they're there and panic for ten minutes.",
+    "timestamp": "2026-12-21T17:12:11.588Z",
+    "style": "everyday",
+    "promotion": false,
+    "book": null,
+    "requestedTopicTag": "Everyday Humor"
+  }
 }
