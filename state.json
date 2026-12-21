@@ -652,5 +652,15 @@
   },
   "postDelayMinutes": 75,
   "nextPostAt": 1797809649000,
-  "lastScheduledPostAt": 1797805149000
+  "lastScheduledPostAt": 1797805149000,
+  "pending": {
+    "containerId": "17877516315663409",
+    "targetId": null,
+    "text": "Writing for kids is the only job where you get notes like 'make the moose funnier' and you know exactly what to do. No meeting required.",
+    "timestamp": "2026-12-21T01:23:35.191Z",
+    "style": "author",
+    "promotion": false,
+    "book": null,
+    "requestedTopicTag": "Writing Community"
+  }
 }
