@@ -497,9 +497,12 @@
         "kind": "promotion",
         "text": "If you've ever wondered what happens when a zoo moose takes a little red bike for a spin, wonder no more. Oh, Moose! What Did You Do? is full of cake, hats, and one very confused moose. https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
-        "status": "queued",
+        "status": "held-fact-check",
         "createdAt": "2026-12-20T08:28:45.209Z",
-        "draftDate": "2026-12-20"
+        "draftDate": "2026-12-20",
+        "issues": [
+          "Disclose authorship."
+        ]
       },
       {
         "id": "1797755325209-7",
