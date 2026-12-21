@@ -663,5 +663,15 @@
   },
   "postDelayMinutes": 87,
   "nextPostAt": 1797821437000,
-  "lastScheduledPostAt": 1797816217000
+  "lastScheduledPostAt": 1797816217000,
+  "pending": {
+    "containerId": "17877579648663409",
+    "targetId": null,
+    "text": "What's the one picture book you still remember from when you were little? Mine involved a moose, but I won't say which one.",
+    "timestamp": "2026-12-21T07:32:39.206Z",
+    "style": "question",
+    "promotion": false,
+    "book": null,
+    "requestedTopicTag": "Books"
+  }
 }
