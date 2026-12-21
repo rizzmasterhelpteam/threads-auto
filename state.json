@@ -672,6 +672,7 @@
     "style": "question",
     "promotion": false,
     "book": null,
-    "requestedTopicTag": "Books"
+    "requestedTopicTag": "Books",
+    "publishedId": "18108527321553068"
   }
 }
