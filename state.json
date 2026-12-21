@@ -382,6 +382,17 @@
       "book": null,
       "requestedTopicTag": "Books",
       "topicTag": "Books"
+    },
+    {
+      "id": "18206761597385004",
+      "text": "My headphones are the only thing I never lose, because they're always around my neck. I just forget they're there and panic for ten minutes.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhN_GGBiQm7",
+      "timestamp": "2026-12-21T17:12:13+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Everyday Humor",
+      "topicTag": "Everyday Humor"
     }
   ],
   "replies": [],
@@ -699,18 +710,7 @@
     "date": "2026-12-21",
     "target": 6
   },
-  "postDelayMinutes": 111,
-  "nextPostAt": 1797845021000,
-  "lastScheduledPostAt": 1797838361000,
-  "pending": {
-    "containerId": "17877687195663409",
-    "targetId": null,
-    "text": "My headphones are the only thing I never lose, because they're always around my neck. I just forget they're there and panic for ten minutes.",
-    "timestamp": "2026-12-21T17:12:11.588Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Everyday Humor",
-    "publishedId": "18206761597385004"
-  }
+  "postDelayMinutes": 109,
+  "nextPostAt": 1797879673000,
+  "lastScheduledPostAt": 1797873133000
 }
