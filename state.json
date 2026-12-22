@@ -466,7 +466,8 @@
         "text": "I walked into the kitchen, forgot why, and stood there long enough to consider reorganizing the spice rack before remembering I just wanted water. The cabinet door is still open. It knows.",
         "bookAsin": null,
         "status": "published",
-        "createdAt": "2026-12-21T23:41:48.692Z"
+        "createdAt": "2026-12-21T23:41:48.692Z",
+        "draftDate": "2026-12-22"
       },
       {
         "id": "1797896508692-1",
@@ -477,7 +478,8 @@
         "issues": [
           "Duplicate draft rejected."
         ],
-        "createdAt": "2026-12-21T23:41:48.692Z"
+        "createdAt": "2026-12-21T23:41:48.692Z",
+        "draftDate": "2026-12-22"
       },
       {
         "id": "1797896508692-2",
@@ -485,7 +487,8 @@
         "text": "My favorite kind of productivity is doing a chore I've been avoiding for weeks, then taking a long break because I deserve it. The break is always longer than the chore.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-21T23:41:48.692Z"
+        "createdAt": "2026-12-21T23:41:48.692Z",
+        "draftDate": "2026-12-22"
       },
       {
         "id": "1797896508692-3",
@@ -493,7 +496,8 @@
         "text": "What's a kids' book that never fails to make you laugh no matter how many times you read it? I've got a few that still get me.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-21T23:41:48.692Z"
+        "createdAt": "2026-12-21T23:41:48.692Z",
+        "draftDate": "2026-12-22"
       },
       {
         "id": "1797896508692-4",
@@ -501,7 +505,8 @@
         "text": "I just spent ten minutes looking for my phone while holding it in my hand. The phone was not impressed.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-21T23:41:48.692Z"
+        "createdAt": "2026-12-21T23:41:48.692Z",
+        "draftDate": "2026-12-22"
       },
       {
         "id": "1797896508692-5",
@@ -509,7 +514,8 @@
         "text": "The best part of my morning is the moment before I check my email and confirm that everything is on fire.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-21T23:41:48.692Z"
+        "createdAt": "2026-12-21T23:41:48.692Z",
+        "draftDate": "2026-12-22"
       },
       {
         "id": "1797896508692-6",
@@ -517,7 +523,8 @@
         "text": "One of the best parts of writing for kids is that the first draft gets read by someone with zero tolerance for slow pacing. If they wander off, you've lost them. Keeps every page honest.",
         "bookAsin": null,
         "status": "queued",
-        "createdAt": "2026-12-21T23:41:48.692Z"
+        "createdAt": "2026-12-21T23:41:48.692Z",
+        "draftDate": "2026-12-22"
       },
       {
         "id": "1797896508692-7",
@@ -525,7 +532,8 @@
         "text": "When a curious moose gets loose in town, a small bike and a big cake are a recipe for chaos.\n\nOh, Moose! What Did You Do? https://www.amazon.com/dp/B0HQT9JHYK",
         "bookAsin": "B0HQT9JHYK",
         "status": "queued",
-        "createdAt": "2026-12-21T23:41:48.692Z"
+        "createdAt": "2026-12-21T23:41:48.692Z",
+        "draftDate": "2026-12-22"
       }
     ]
   },
