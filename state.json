@@ -437,6 +437,17 @@
       "book": null,
       "requestedTopicTag": "Everyday Humor",
       "topicTag": "Everyday Humor"
+    },
+    {
+      "id": "17928478359466869",
+      "text": "The best part of my morning is the moment before I check my email and confirm that everything is on fire.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhRR8fekfWH",
+      "timestamp": "2026-12-22T23:54:40+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Everyday Humor",
+      "topicTag": "Everyday Humor"
     }
   ],
   "replies": [],
@@ -762,18 +773,7 @@
     "date": "2026-12-23",
     "target": 6
   },
-  "postDelayMinutes": 100,
-  "nextPostAt": 1797972855000,
-  "lastScheduledPostAt": 1797966855000,
-  "pending": {
-    "containerId": "17878006038663409",
-    "targetId": null,
-    "text": "The best part of my morning is the moment before I check my email and confirm that everything is on fire.",
-    "timestamp": "2026-12-22T23:54:38.334Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Everyday Humor",
-    "publishedId": "17928478359466869"
-  }
+  "postDelayMinutes": 68,
+  "nextPostAt": 1797987760000,
+  "lastScheduledPostAt": 1797983680000
 }
