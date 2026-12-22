@@ -751,6 +751,7 @@
     "style": "question",
     "promotion": false,
     "book": null,
-    "requestedTopicTag": "Books"
+    "requestedTopicTag": "Books",
+    "publishedId": "17972961981226765"
   }
 }
