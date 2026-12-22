@@ -404,6 +404,17 @@
       "book": null,
       "requestedTopicTag": "Everyday Humor",
       "topicTag": "Everyday Humor"
+    },
+    {
+      "id": "18039494111886814",
+      "text": "My favorite kind of productivity is doing a chore I've been avoiding for weeks, then taking a long break because I deserve it. The break is always longer than the chore.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhPMQ3Hju7Z",
+      "timestamp": "2026-12-22T04:26:32+0000",
+      "style": "everyday",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Everyday Humor",
+      "topicTag": "Everyday Humor"
     }
   ],
   "replies": [],
@@ -729,18 +740,7 @@
     "date": "2026-12-22",
     "target": 8
   },
-  "postDelayMinutes": 75,
-  "nextPostAt": 1797901020000,
-  "lastScheduledPostAt": 1797896520000,
-  "pending": {
-    "containerId": "17877791556663409",
-    "targetId": null,
-    "text": "My favorite kind of productivity is doing a chore I've been avoiding for weeks, then taking a long break because I deserve it. The break is always longer than the chore.",
-    "timestamp": "2026-12-22T04:26:30.347Z",
-    "style": "everyday",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Everyday Humor",
-    "publishedId": "18039494111886814"
-  }
+  "postDelayMinutes": 108,
+  "nextPostAt": 1797920072000,
+  "lastScheduledPostAt": 1797913592000
 }
