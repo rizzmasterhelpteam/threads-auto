@@ -742,5 +742,15 @@
   },
   "postDelayMinutes": 108,
   "nextPostAt": 1797920072000,
-  "lastScheduledPostAt": 1797913592000
+  "lastScheduledPostAt": 1797913592000,
+  "pending": {
+    "containerId": "17877865590663409",
+    "targetId": null,
+    "text": "What's a kids' book that never fails to make you laugh no matter how many times you read it? I've got a few that still get me.",
+    "timestamp": "2026-12-22T12:03:56.483Z",
+    "style": "question",
+    "promotion": false,
+    "book": null,
+    "requestedTopicTag": "Books"
+  }
 }
