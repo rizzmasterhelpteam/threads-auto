@@ -448,6 +448,17 @@
       "book": null,
       "requestedTopicTag": "Everyday Humor",
       "topicTag": "Everyday Humor"
+    },
+    {
+      "id": "17911680279604505",
+      "text": "One of the best parts of writing for kids is that the first draft gets read by someone with zero tolerance for slow pacing. If they wander off, you've lost them. Keeps every page honest.",
+      "permalink": "https://www.threads.com/@jake_west_real/post/DhRxnYXlhMZ",
+      "timestamp": "2026-12-23T04:31:24+0000",
+      "style": "author",
+      "promotion": false,
+      "book": null,
+      "requestedTopicTag": "Writing Community",
+      "topicTag": "Writing Community"
     }
   ],
   "replies": [],
@@ -773,18 +784,7 @@
     "date": "2026-12-23",
     "target": 6
   },
-  "postDelayMinutes": 68,
-  "nextPostAt": 1797987760000,
-  "lastScheduledPostAt": 1797983680000,
-  "pending": {
-    "containerId": "17878046691663409",
-    "targetId": null,
-    "text": "One of the best parts of writing for kids is that the first draft gets read by someone with zero tolerance for slow pacing. If they wander off, you've lost them. Keeps every page honest.",
-    "timestamp": "2026-12-23T04:31:22.540Z",
-    "style": "author",
-    "promotion": false,
-    "book": null,
-    "requestedTopicTag": "Writing Community",
-    "publishedId": "17911680279604505"
-  }
+  "postDelayMinutes": 107,
+  "nextPostAt": 1798006704000,
+  "lastScheduledPostAt": 1798000284000
 }
